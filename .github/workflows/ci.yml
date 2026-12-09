@@ -51,5 +51,18 @@ jobs:
           bash scripts/dev-services.sh up
           bash scripts/dev-services.sh wait
 
+      # Verbose, so that the tests that were skipped can be listed: a suite
+      # that passes by skipping has checked nothing.
       - name: Go
-        run: bash scripts/test.sh -count=1 -timeout 30m # the slowest package takes 8 minutes on a fast machine
+        shell: bash # with pipefail: a failing suite fails the step through tee
+        run: |
+          mkdir -p .tmp
+          rc=0
+          # The slowest package takes 8 minutes on a fast machine.
+          bash scripts/test.sh -count=1 -timeout 30m -v 2>&1 | tee .tmp/go-test.log || rc=$?
+          awk '
+            /^[ 	]*--- SKIP: / { skipped[n++] = $3 }
+            /^(ok|FAIL)[ 	]+[^ 	]/ { for (i = 0; i < n; i++) print "- " $2 ": " skipped[i]; total += n; n = 0 }
+            END { print ""; print total + 0 " tests skipped" }
+          ' .tmp/go-test.log | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $rc

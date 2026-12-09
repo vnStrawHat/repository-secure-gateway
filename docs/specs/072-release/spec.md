@@ -24,7 +24,7 @@ Non-goals: a multi-arch image; the version in the web UI; the use-case tests ([0
 | 6 | `scripts/release.sh <version>` builds a release into `.cache/release/<version>/` and neither tags nor publishes. Its steps are below | One build path, run by hand or by the workflow |
 | 7 | The scripts run on a runner as on the dev machine: containers through `$RSG_CONTAINER` (`wslc` where there is one, `docker` otherwise), images from `$RSG_REGISTRY` or, without it, their public registries; `scripts/dev-services.sh wait` returns when Postgres, S3 and the IdP answer | The workflows only call scripts that can be run here |
 | 8 | `.github/workflows/release.yml`, started by hand on `main` with the part to raise and, optionally, a summary for the release notes: bump and commit (`chore(release): <version>`) on the runner, start the dev services, `scripts/release.sh`, then push the commit and the tag together, create the GitHub release with the artifacts, its notes being `RELEASE_NOTES.md`, and last push the image to `ghcr.io/<owner>/rsg:<version>` and the chart to `oci://ghcr.io/<owner>/charts`. One release at a time (`concurrency`) | A failed test or build leaves `main` and the tags as they were |
-| 9 | `.github/workflows/ci.yml`, on every pull request and push to `main`: the commit subjects of the pull request, the web UI's typecheck, tests and build, the Go suite against the dev services | The rule and the suite hold before a merge |
+| 9 | `.github/workflows/ci.yml`, on every pull request and push to `main`: the commit subjects of the pull request, the web UI's typecheck, tests and build, the Go suite against the dev services. The suite runs verbose and the run's summary lists the tests that were skipped, by package | The rule and the suite hold before a merge; a suite that passes by skipping has checked nothing |
 | 10 | `docs/CHANGELOG.md` has one section per version, newest first, headed `## <version> - <date>`. It is the one document that keeps history | A reader of a release needs what changed; the specs state only the present |
 | 11 | `docs/INSTALL.md` is the operator's guide: requirements, the three ways to run, first sign-in, upgrade and backup. It links nothing, so it reads the same beside the artifacts | The specs are written for contributors |
 | 12 | The licence is Apache 2.0, the owner's choice: `LICENSE` and `NOTICE` at the root, the image's label `org.opencontainers.image.licenses`. `docs/SECURITY.md` says how to report a vulnerability in private, through the repository's Security tab | A public repository without a licence grants nothing; a security product needs a private way in |
@@ -52,7 +52,7 @@ Artifacts of version `V`:
 | `RELEASE_NOTES.md` | What this release holds: the summary given when it was made, then its changes |
 | `SHA256SUMS` | Checksums of the files above |
 
-The repository on GitHub needs: Actions allowed to write (`contents`, `packages`); a branch rule on `main` that lets the workflow push the release commit; pull requests merged by rebase or squash, since a merge commit's subject is not conventional.
+The repository on GitHub: the Release workflow declares the permissions it needs (`contents`, `packages`), so the default for Actions stays read; `main` has no branch rule, and one added later must let the workflow push the release commit; private vulnerability reporting is on; pull requests are merged by rebase or squash, since a merge commit's subject is not conventional.
 
 Before the first release, beyond what the workflow runs: `scripts/e2e.sh`; the release's image started against an empty database (migrations from zero, `/readyz`, the admin's sign-in, the version in the log); the forbidden patterns over the whole history, messages and diffs, since a push publishes all of it.
 
@@ -78,7 +78,7 @@ Files:
 - [x] The checks of 0.1.0 (Verification)
 - [x] The licence and the security policy
 - [ ] Third-party notices in the artifacts
-- [ ] By the owner: the repository's settings on GitHub (below, and private vulnerability reporting); the first run of the Release workflow with `minor`
+- [ ] By the owner: the first run of the Release workflow with `minor`
 
 ## Verification
 
