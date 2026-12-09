@@ -87,7 +87,7 @@ Files:
 - `scripts/bump.sh`, in a clone with made-up tags: without a tag `minor -n` prints 0.1.0 and `patch` is refused; `minor` leaves the chart and the hand-written section as they are; after `v0.1.0`, `patch` gives 0.1.1 and a section made from the commits; with `RELEASE_NOTES` the summary is the section's first paragraph in both.
 - `scripts/release.sh 0.1.0` on a clean `main` ends with the artifacts, `RELEASE_NOTES.md` among them, and `SHA256SUMS`; with a changed file in the tree it refuses.
 - `scripts/dev-services.sh wait` prints `dev services: ready`.
-- The workflows parse as YAML, and each `run:` line is a script run here. CI ran on GitHub on the first push to `main` and passed: the UI's checks, the dev services on `docker` with public images, and the Go suite (37 packages, 4 minutes in all). The Release workflow has not run.
+- The workflows parse as YAML, and each `run:` line is a script run here. CI runs on GitHub on a push to `main` and passes: the UI's checks, the dev services on `docker` with public images, and the Go suite (37 packages, 4 minutes in all). It skips four tests, the manual checks against real data, which need a setup of their own: `TestLiveUpstream` (`RSG_LIVE_UPSTREAM_URL`), `TestRealLoad` (`OSV_REAL`), `TestRealOS` and `TestRealUbuntuRedHat` (`OS_REAL`); the tests against Postgres, S3, LDAP and the IdP all run. The Release workflow has not run.
 - `scripts/e2e.sh` passes.
 - The image `rsg:0.1.0` against an empty database: `/readyz` 200, the admin signs in, the log's first line names 0.1.0.
 - The forbidden patterns over `git log --all -p`: no match.
