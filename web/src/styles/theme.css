@@ -1,0 +1,220 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Dark is the default; lib/theme.ts keeps the "dark" class on <html>. */
+@custom-variant dark (&:is(.dark *));
+
+/* State variants the components style with (Base UI's data attributes). */
+@custom-variant data-open {
+  &:where([data-state="open"]),
+  &:where([data-open]:not([data-open="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-closed {
+  &:where([data-state="closed"]),
+  &:where([data-closed]:not([data-closed="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-checked {
+  &:where([data-state="checked"]),
+  &:where([data-checked]:not([data-checked="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-unchecked {
+  &:where([data-state="unchecked"]),
+  &:where([data-unchecked]:not([data-unchecked="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-selected {
+  &:where([data-selected="true"]) {
+    @slot;
+  }
+}
+@custom-variant data-disabled {
+  &:where([data-disabled="true"]),
+  &:where([data-disabled]:not([data-disabled="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-active {
+  &:where([data-state="active"]),
+  &:where([data-active]:not([data-active="false"])) {
+    @slot;
+  }
+}
+@custom-variant data-horizontal {
+  &:where([data-orientation="horizontal"]) {
+    @slot;
+  }
+}
+@custom-variant data-vertical {
+  &:where([data-orientation="vertical"]) {
+    @slot;
+  }
+}
+
+/* Radius ladder (spec 055): sm 4px (kbd), md 6px (menu items, small buttons),
+   lg 8px (buttons, fields, menus), xl 10px (cards, dialogs), up to 4xl 16px (badges). */
+@theme static {
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 12px;
+  --radius-3xl: 14px;
+  --radius-4xl: 16px;
+
+  /* Motion (spec 056): one curve; 150ms for hover and toggles, 200ms where something enters. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+/* Theme tokens (specs 055, 056). Components use only these. --panel is the
+   ground of a page's cells; cards, the sidebar and everything that floats
+   share one surface. --primary is the accent as a fill, always under
+   --primary-foreground: the main action, a checked control. --primary-ink is
+   the accent drawn on the page's own ground: what is selected and its tint,
+   "in progress". In light the two are one blue; in dark the ink is lighter.
+   Read the ink as (--primary-ink,var(--primary)), as the kit does. */
+:root {
+  color-scheme: light;
+  --radius: 4px;
+  /* A table's head and a pinned cell under the pointer: the muted wash, opaque. */
+  --table-head: color-mix(in oklab, var(--muted) 50%, var(--background));
+  /* Radii nest: inner = outer - padding. */
+  --dialog-radius: var(--radius-xl);
+  --menu-radius: var(--radius-lg);
+  --menu-item-radius: var(--radius-sm);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.1296 0.0274 261.69);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.1296 0.0274 261.69);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.1296 0.0274 261.69);
+  --primary: #0f66ac;
+  --primary-foreground: #ffffff;
+  --primary-ink: #0f66ac;
+  --secondary: #e5e7eb;
+  --secondary-foreground: oklch(0.1296 0.0274 261.69);
+  --muted: oklch(0.967 0.0029 264.54);
+  --muted-foreground: oklch(0.4461 0.0263 256.8);
+  --accent: oklch(0.967 0.0029 264.54);
+  --accent-foreground: oklch(0.1296 0.0274 261.69);
+  --destructive: #c1253b;
+  --border: oklch(0.9276 0.0058 264.53);
+  --input: #d1d5db;
+  --ring: #0f66ac;
+  --sidebar: oklch(0.985 0.002 247.839);
+  --panel: oklch(0.985 0.002 247.839);
+  --sidebar-foreground: oklch(0.1296 0.0274 261.69);
+  --sidebar-primary: #0f66ac;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: oklch(0.967 0.0029 264.54);
+  --sidebar-accent-foreground: oklch(0.1296 0.0274 261.69);
+  --sidebar-border: oklch(0.9276 0.0058 264.53);
+  --sidebar-ring: #0f66ac;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #dce0e5;
+  --card: #15181b;
+  --card-foreground: #dce0e5;
+  --popover: #15181b;
+  --popover-foreground: #dce0e5;
+  --primary: #2076c9;
+  --primary-foreground: #ffffff;
+  --primary-ink: #74ade8;
+  --secondary: #404754;
+  --secondary-foreground: #dce0e5;
+  --muted: #1a1d22;
+  --muted-foreground: #a9afbc;
+  --accent: #abb2bf14;
+  --accent-foreground: #dce0e5;
+  --destructive: #e06c75;
+  --border: #262a31;
+  --input: #31363f;
+  --ring: #74ade8;
+  --sidebar: #15181b;
+  --panel: #0f0f10;
+  --sidebar-foreground: #dce0e5;
+  --sidebar-primary: #2076c9;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #abb2bf14;
+  --sidebar-accent-foreground: #dce0e5;
+  --sidebar-border: #31363f;
+  --sidebar-ring: #74ade8;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body {
+    font-family: var(--font-sans);
+  }
+  /* Versions, ranges and paths must read as typed: no ">=" → "≥" ligatures. */
+  html {
+    font-variant-ligatures: none;
+  }
+  body {
+    @apply bg-background text-foreground;
+    margin: 0;
+    font-size: 14px;
+  }
+  /* A link in text or a table: the text colour on a hairline (spec 056);
+     components that render as links style themselves. */
+  a:not([data-slot]) {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms var(--ease-out);
+  }
+  a:not([data-slot]):hover {
+    text-decoration-color: currentColor;
+  }
+  /* Icons draw a 1px line at 16px. */
+  svg.lucide {
+    stroke-width: 1.5;
+  }
+}

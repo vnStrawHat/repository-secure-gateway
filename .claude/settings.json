@@ -1,0 +1,23 @@
+{
+  "env": {
+    "CLAUDE_CODE_USE_POWERSHELL_TOOL": 0,
+    "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": 1
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/session-env.sh\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+# Only the prebuilt binary is sent to the image build.
+*
+!.cache/image/rsg
+!.cache/image/data

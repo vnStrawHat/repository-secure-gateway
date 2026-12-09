@@ -1,0 +1,69 @@
+# Repository Secure Gateway (spec 029).
+image:
+  repository: rsg
+  # Empty: the chart's appVersion, the release this chart was packaged for.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Bootstrap settings (002 §12); everything else is configured in the UI or API.
+config:
+  logLevel: info
+  # CIDRs of reverse proxies or ingress controllers whose X-Forwarded-* headers are trusted.
+  trustedProxies: []
+  initialAdminUsername: admin
+  # Blob checks run at once by a rebuild with a content check (1-64); raise it for S3.
+  contentCheckWorkers: 5
+
+# More than one replica: one leader does all the work, the others forward to
+# it and take over within about 30 s when it dies (spec 054). Requires
+# ha.podCIDR, and a blob store every replica sees: S3, or ha.sharedBlobsClaim.
+replicaCount: 1
+ha:
+  # Pod network CIDR: replicas forward requests to the leader and must trust
+  # each other's X-Forwarded-* headers. Required when replicaCount > 1.
+  podCIDR: ""
+  # ReadWriteMany claim mounted at /data/blobs, the default file blob store.
+  sharedBlobsClaim: ""
+  # Without a shared claim, confirm every repository uses an S3 blob store:
+  # /data/blobs is then per pod and lost with it.
+  s3Only: false
+  # From one replica: scale to 0, copy /data/blobs from the old data PVC to
+  # the shared claim (or move every repository to S3 first), then upgrade.
+  # The old PVC is kept; delete it once checked (spec 054).
+
+# Secrets: name an existing Secret with keys database-dsn, secret-key and
+# (optional) initial-admin-password, or set the values below (rendered into a Secret).
+existingSecret: ""
+secrets:
+  databaseDSN: ""          # postgres://user:password@host:5432/db?sslmode=require
+  secretKey: ""            # 32 random bytes, base64: head -c 32 /dev/urandom | base64
+  initialAdminPassword: "" # empty: generated and written to /data/initial-admin-password
+
+persistence:
+  # Temp files, Docker uploads, file blob stores and the image scanner
+  # databases live here. The databases take about 3.5 GB, twice that while a
+  # new download is swapped in. With replicaCount > 1 each pod gets an
+  # emptyDir of this size instead (only ha.sharedBlobsClaim is shared).
+  size: 50Gi
+  storageClass: ""
+  existingClaim: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  annotations: {}
+  tls: []   # [{secretName: rsg-tls, hosts: [rsg.example.org]}]
+
+resources:
+  requests: {cpu: 250m, memory: 512Mi}
+  limits: {memory: 4Gi} # image scans run the scanner inside the pod
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

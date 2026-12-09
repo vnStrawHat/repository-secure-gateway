@@ -1,0 +1,123 @@
+{{- $ha := gt (int .Values.replicaCount) 1 }}
+{{- if and $ha (not .Values.ha.podCIDR) }}
+{{- fail "ha.podCIDR is required when replicaCount > 1" }}
+{{- end }}
+{{- if and $ha (not .Values.ha.sharedBlobsClaim) (not .Values.ha.s3Only) }}
+{{- fail "replicaCount > 1 needs ha.sharedBlobsClaim for the file blob stores, or ha.s3Only: true when every repository uses an S3 blob store" }}
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "rsg.fullname" . }}
+  labels: {{- include "rsg.labels" . | nindent 4 }}
+spec:
+  {{- if $ha }}
+  replicas: {{ .Values.replicaCount }}
+  strategy:            # a new pod forwards to the leader until it leads (spec 054)
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  {{- else }}
+  replicas: 1
+  strategy:
+    type: Recreate     # never two pods on the data volume
+  {{- end }}
+  selector:
+    matchLabels: {{- include "rsg.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "rsg.selector" . | nindent 8 }}
+      annotations:
+        checksum/config: {{ toJson .Values.config | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: rsg
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: RSG_LISTEN, value: ":8080"}
+            - {name: RSG_DATA_DIR, value: /data}
+            - {name: RSG_LOG_FORMAT, value: json}
+            - {name: RSG_LOG_LEVEL, value: {{ .Values.config.logLevel | quote }}}
+            {{- if $ha }}
+            - {name: RSG_TRUSTED_PROXIES, value: {{ join "," (append .Values.config.trustedProxies .Values.ha.podCIDR) | quote }}}
+            - {name: RSG_CLUSTER_ENABLED, value: "true"}
+            - name: POD_IP
+              valueFrom: {fieldRef: {fieldPath: status.podIP}}
+            - name: RSG_NODE_NAME
+              valueFrom: {fieldRef: {fieldPath: metadata.name}}
+            - {name: RSG_ADVERTISE_URL, value: "http://$(POD_IP):8080"}
+            {{- else }}
+            - {name: RSG_TRUSTED_PROXIES, value: {{ join "," .Values.config.trustedProxies | quote }}}
+            {{- end }}
+            - {name: RSG_INITIAL_ADMIN_USERNAME, value: {{ .Values.config.initialAdminUsername | quote }}}
+            - {name: RSG_CONTENT_CHECK_WORKERS, value: {{ .Values.config.contentCheckWorkers | quote }}}
+            - name: RSG_DATABASE_DSN
+              valueFrom: {secretKeyRef: {name: {{ include "rsg.secretName" . }}, key: database-dsn}}
+            - name: RSG_SECRET_KEY
+              valueFrom: {secretKeyRef: {name: {{ include "rsg.secretName" . }}, key: secret-key}}
+            - name: RSG_INITIAL_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: {{ include "rsg.secretName" . }}, key: initial-admin-password, optional: true}}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 5
+            failureThreshold: 60   # migrations on first start
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            {{- if and $ha .Values.ha.sharedBlobsClaim }}
+            - {name: blobs, mountPath: /data/blobs}
+            {{- end }}
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        {{- if $ha }}
+        - name: data
+          emptyDir: {sizeLimit: {{ .Values.persistence.size }}}
+        {{- with .Values.ha.sharedBlobsClaim }}
+        - name: blobs
+          persistentVolumeClaim: {claimName: {{ . }}}
+        {{- end }}
+        {{- else }}
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.existingClaim | default (printf "%s-data" (include "rsg.fullname" .)) }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.affinity }}
+      affinity: {{- toYaml .Values.affinity | nindent 8 }}
+      {{- else if $ha }}
+      affinity:            # replicas on different nodes, so one node loss leaves a standby
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels: {{- include "rsg.selector" . | nindent 20 }}
+      {{- end }}

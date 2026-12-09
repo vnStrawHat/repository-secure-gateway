@@ -1,0 +1,54 @@
+# rsg bootstrap config. Everything else is configured at runtime (UI / API).
+# Every key can be overridden by an env var: RSG_LISTEN, RSG_TLS_CERT, RSG_TLS_KEY,
+# RSG_TRUSTED_PROXIES (comma list), RSG_DATABASE_DSN, RSG_DATA_DIR,
+# RSG_SECRET_KEY, RSG_LOG_FORMAT, RSG_LOG_LEVEL, RSG_CONTENT_CHECK_WORKERS.
+# RSG_HOST and RSG_PORT replace one part of listen (0.0.0.0: every interface).
+
+listen: "127.0.0.1:8080"
+
+# Serve HTTPS directly. Leave both empty when a reverse proxy terminates TLS.
+tls:
+  cert: ""
+  key: ""
+
+# Reverse proxies whose X-Forwarded-* headers are trusted (CIDR list).
+trusted_proxies: []
+
+database:
+  dsn: "postgres://rsg:rsg@127.0.0.1:15432/rsg?sslmode=disable"
+
+# All runtime files (temp, uploads, default blob store) live here.
+data_dir: "./data"
+
+# 32 random bytes, base64. Encrypts secrets stored in the database.
+# Generate: head -c 32 /dev/urandom | base64
+secret_key: ""
+
+log:
+  format: json   # json | text
+  level: info    # debug | info | warn | error
+
+# First administrator, created only while there are no users.
+# Empty password: a random one is written to <data_dir>/initial-admin-password.
+initial_admin:
+  username: admin
+  password: ""
+
+# Image scanner binary (spec 031). Default: trivy from PATH. Env: RSG_TRIVY.
+scanner:
+  trivy: trivy
+
+# Rebuild metadata with "check stored content" (spec 052): blob checks run at
+# once, 1 to 64. Raise it for S3 stores with many files; lower it if the
+# store is slow to answer under load.
+maintenance:
+  content_check_workers: 5
+
+# Several replicas, one leader at a time (spec 054). Every replica needs the
+# same secret_key and a blob store all of them reach (S3, or a shared mount
+# at the same path); trusted_proxies must include the replicas' addresses.
+# Env: RSG_CLUSTER_ENABLED, RSG_NODE_NAME, RSG_ADVERTISE_URL.
+cluster:
+  enabled: false
+  node_name: ""      # default: the hostname
+  advertise_url: ""  # how the other replicas reach this one, e.g. http://10.1.2.3:8080

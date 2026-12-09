@@ -1,0 +1,14 @@
+Repository Secure Gateway is starting ({{ if gt (int .Values.replicaCount) 1 }}{{ .Values.replicaCount }} replicas: one leader, the others forward to it{{ else }}one replica{{ end }}).
+
+{{- if .Values.ingress.enabled }}
+URL: http{{ if .Values.ingress.tls }}s{{ end }}://{{ .Values.ingress.host }}/
+{{- else }}
+Port-forward: kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "rsg.fullname" . }} 8080:{{ .Values.service.port }}
+{{- end }}
+
+Initial admin: {{ .Values.config.initialAdminUsername }}
+{{- if not .Values.secrets.initialAdminPassword }}
+The generated password is in the pod{{ if gt (int .Values.replicaCount) 1 }} that led first (an emptyDir: copy it before that pod is replaced){{ end }} (the image has no shell, so copy it out):
+  kubectl -n {{ .Release.Namespace }} cp <pod>:/data/initial-admin-password ./initial-admin-password
+{{- end }}
+Behind an ingress, set config.trustedProxies to the ingress controller pod CIDR so client IPs and https are seen.

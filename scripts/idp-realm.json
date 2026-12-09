@@ -1,0 +1,68 @@
+{
+  "realm": "rsg",
+  "enabled": true,
+  "sslRequired": "none",
+  "groups": [{ "name": "developers" }],
+  "users": [
+    {
+      "username": "gina",
+      "enabled": true,
+      "email": "gina@example.org",
+      "emailVerified": true,
+      "firstName": "Gina",
+      "lastName": "Example",
+      "credentials": [{ "type": "password", "value": "gina-password-123", "temporary": false }],
+      "groups": ["/developers"]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "rsg",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "rsg-dev-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://127.0.0.1:8080/api/v1/auth/oidc/kc/callback"],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": { "claim.name": "groups", "full.path": "false", "id.token.claim": "true", "access.token.claim": "true", "userinfo.token.claim": "true" }
+        }
+      ]
+    },
+    {
+      "clientId": "http://127.0.0.1:8080/api/v1/auth/saml/kcsaml/metadata",
+      "enabled": true,
+      "protocol": "saml",
+      "redirectUris": ["http://127.0.0.1:8080/api/v1/auth/saml/kcsaml/acs"],
+      "attributes": {
+        "saml.client.signature": "false",
+        "saml.server.signature": "true",
+        "saml.assertion.signature": "true",
+        "saml.authnstatement": "true",
+        "saml_force_name_id_format": "true",
+        "saml_name_id_format": "username",
+        "saml_assertion_consumer_url_post": "http://127.0.0.1:8080/api/v1/auth/saml/kcsaml/acs"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "saml",
+          "protocolMapper": "saml-group-membership-mapper",
+          "config": { "attribute.name": "groups", "full.path": "false", "single": "false" }
+        },
+        {
+          "name": "email",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "config": { "user.attribute": "email", "attribute.name": "email" }
+        }
+      ]
+    }
+  ]
+}

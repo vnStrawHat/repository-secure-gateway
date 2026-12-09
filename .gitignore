@@ -1,0 +1,15 @@
+# local-only (confidential / machine-specific)
+scripts/env.local.sh
+scripts/forbidden.local.txt
+.claude/settings.local.json
+CLAUDE.local.md
+.claude/worktrees/
+rsg.dev.yaml
+
+# generated / caches / runtime data
+.tmp/
+.cache/
+data/
+web/node_modules/
+web/dist/*
+!web/dist/.keep

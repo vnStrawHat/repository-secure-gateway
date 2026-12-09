@@ -1,0 +1,55 @@
+# Every pull request and every push to main: commit subjects, the web UI's
+# checks and the Go suite against the dev services (spec 072). The use-case
+# tests with real clients (scripts/e2e.sh) are run by hand before a release.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false # scripts/lib/env.sh keeps Go's caches inside the project
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Commit subjects
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/check-commits.sh "$BASE..$HEAD"
+
+      - name: Web UI
+        run: |
+          cd web
+          bun install --frozen-lockfile
+          bun run typecheck
+          bun test src
+          bun run build
+
+      - name: Dev services
+        run: |
+          bash scripts/dev-services.sh up
+          bash scripts/dev-services.sh wait
+
+      - name: Go
+        run: bash scripts/test.sh -count=1 -timeout 30m # the slowest package takes 8 minutes on a fast machine

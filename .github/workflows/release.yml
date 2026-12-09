@@ -1,0 +1,92 @@
+# A release, started by hand from the Actions tab on main (spec 072): choose
+# which part of the version to raise and, if you like, write a summary for the
+# release notes. The job sets the version and the changelog, tests and
+# builds, and only then pushes the release commit and its tag, creates the
+# GitHub release with the artifacts, and publishes the image and the chart.
+# A failed test or build leaves main and the tags as they were.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Part of the version to raise
+        required: true
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+      notes:
+        description: Release notes - a summary shown above the list of changes (optional)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write # the release commit, the tag, the release
+      packages: write # the image and the chart on ghcr.io
+    env:
+      BUMP: ${{ inputs.bump }}
+      RELEASE_NOTES: ${{ inputs.notes }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Only from main
+        run: '[ "$GITHUB_REF" = refs/heads/main ] || { echo "run this workflow on main"; exit 1; }'
+
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the tags and the commits since the last release
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false # scripts/lib/env.sh keeps Go's caches inside the project
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Set the version
+        run: |
+          version=$(bash scripts/bump.sh "$BUMP")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -q -m "chore(release): $version"
+
+      - name: Dev services
+        run: |
+          bash scripts/dev-services.sh up
+          bash scripts/dev-services.sh wait
+
+      - name: Check, test and build
+        run: bash scripts/release.sh "$VERSION"
+
+      - name: Push the release commit and the tag
+        run: |
+          git tag -a "v$VERSION" -m "v$VERSION"
+          git push --atomic origin HEAD:main "v$VERSION"
+
+      - name: Create the release
+        run: |
+          gh release create "v$VERSION" --verify-tag --title "v$VERSION" \
+            --notes-file ".cache/release/$VERSION/RELEASE_NOTES.md" .cache/release/"$VERSION"/*
+
+      - name: Publish the image and the chart
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "rsg:$VERSION" "ghcr.io/$owner/rsg:$VERSION"
+          docker push "ghcr.io/$owner/rsg:$VERSION"
+          echo "$GH_TOKEN" | helm registry login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          helm push ".cache/release/$VERSION/rsg-$VERSION.tgz" "oci://ghcr.io/$owner/charts"

@@ -1,0 +1,11 @@
+{{- if gt (int .Values.replicaCount) 1 }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "rsg.fullname" . }}
+  labels: {{- include "rsg.labels" . | nindent 4 }}
+spec:
+  minAvailable: 1      # a drain never takes the last replica (spec 054)
+  selector:
+    matchLabels: {{- include "rsg.selector" . | nindent 6 }}
+{{- end }}
