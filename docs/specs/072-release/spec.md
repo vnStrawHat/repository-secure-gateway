@@ -87,7 +87,7 @@ Files:
 - `scripts/bump.sh`, in a clone with made-up tags: without a tag `minor -n` prints 0.1.0 and `patch` is refused; `minor` leaves the chart and the hand-written section as they are; after `v0.1.0`, `patch` gives 0.1.1 and a section made from the commits; with `RELEASE_NOTES` the summary is the section's first paragraph in both.
 - `scripts/release.sh 0.1.0` on a clean `main` ends with the artifacts, `RELEASE_NOTES.md` among them, and `SHA256SUMS`; with a changed file in the tree it refuses.
 - `scripts/dev-services.sh wait` prints `dev services: ready`.
-- The workflows parse as YAML, and each `run:` line is a script run here. They have not run on GitHub.
+- The workflows parse as YAML, and each `run:` line is a script run here. CI ran on GitHub on the first push to `main` and passed: the UI's checks, the dev services on `docker` with public images, and the Go suite (37 packages, 4 minutes in all). The Release workflow has not run.
 - `scripts/e2e.sh` passes.
 - The image `rsg:0.1.0` against an empty database: `/readyz` 200, the admin signs in, the log's first line names 0.1.0.
 - The forbidden patterns over `git log --all -p`: no match.
@@ -95,7 +95,7 @@ Files:
 ## Handoff
 
 - Open: the third-party notices, and the owner's part (Tasks).
-- The checks ran on Windows with `wslc`. The workflows, and the scripts on `docker` with public images, have not run: expect to fix something on the first run of CI. Run CI before the first release.
+- The checks ran on Windows with `wslc`, and CI on GitHub. The Release workflow has not run: `scripts/bump.sh` and `scripts/release.sh` on a runner (the image build and `image save` on `docker`, `helm` from the runner), the pushes and the release itself are untried there.
 - `scripts/release.sh 0.1.0` built the artifacts here from `main`; the release itself is built again by the workflow, from the release commit.
 - `scripts/e2e.sh -v`: 21 tests pass. Skipped, for lack of their setup: the database outage of O4 (`E2E_PG_CONTAINER`) and a real image scan of D6 (`E2E_TRIVY` and a scanner database).
 - `TestLease` (054) failed once in a full run, where every package shares the test database; its renewals now have twice the room.
