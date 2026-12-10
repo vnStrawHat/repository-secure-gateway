@@ -19,7 +19,7 @@ Non-goals: multi-arch images, publishing images or charts, an in-chart PostgreSQ
 
 ### Image (`Dockerfile`, `.dockerignore`)
 
-- Only `.cache/image/rsg` (the binary, UI embedded) and an empty `.cache/image/data` are sent to the build. Nothing is compiled in the image build, so it needs no Go, bun or package registry access.
+- Only `.cache/image/rsg` (the binary, UI embedded), `.cache/image/licenses` (`/licenses` in the image: [072](../072-release/spec.md)) and an empty `.cache/image/data` are sent to the build. Nothing is compiled in the image build, so it needs no Go, bun or package registry access.
 - `ENTRYPOINT ["/rsg", "-config", ""]`, `RSG_LISTEN=:8080`, `RSG_DATA_DIR=/data`, `RSG_LOG_FORMAT=json`; `VOLUME /data`. Labels: `org.opencontainers.image.title` and `.version`.
 
 ### Chart (`deploy/helm/rsg`)

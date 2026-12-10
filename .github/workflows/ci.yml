@@ -46,6 +46,10 @@ jobs:
           bun test src
           bun run build
 
+      # A module or a package without a licence file stops here, not at a release.
+      - name: Third-party notices
+        run: bash scripts/notices.sh .tmp/THIRD_PARTY_NOTICES.txt
+
       - name: Dev services
         run: |
           bash scripts/dev-services.sh up

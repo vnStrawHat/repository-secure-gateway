@@ -33,7 +33,7 @@ LICENSE, NOTICE               Apache License 2.0 (spec 072)
 docs/                         all documentation (README, one folder per spec, INSTALL.md, CHANGELOG.md, SECURITY.md, assets/)
 scripts/
   lib/env.sh                  sourced by every script and the hook; single source of env values
-  lib/npm-licenses.js         the web UI's part of notices.sh
+  lib/licenses.js             the licence files of the Go modules and the npm packages, for notices.sh
   env.local.sh                gitignored: internal repo endpoints
   env.local.example.sh        template for env.local.sh
   forbidden.local.txt         gitignored: regexes that must never appear in tracked files

@@ -19,12 +19,12 @@ section() { printf '\n==========================================================
 # One licence file under its heading, with Unix line ends.
 entry() { printf '%s\n%s\n%s\n\n' "$rule" "$1" "$rule"; tr -d '\r' < "$2"; printf '\n\n'; }
 
-# The modules of the three builds of scripts/release.sh, the main one left out.
-modules="$(for target in linux/amd64 linux/arm64 windows/amd64; do
+# The packages of the three builds of scripts/release.sh, the gateway's own left
+# out: the module, the module's directory, the package's directory.
+packages="$(for target in linux/amd64 linux/arm64 windows/amd64; do
   CGO_ENABLED=0 GOOS="${target%/*}" GOARCH="${target#*/}" go list -deps \
-    -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}}{{"\t"}}{{.Dir}}{{end}}{{end}}' ./cmd/rsg
+    -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}}{{"\t"}}{{.Dir}}{{"\t"}}{{$.Dir}}{{end}}{{end}}' ./cmd/rsg
 done | LC_ALL=C sort -u)"
-[ -n "$modules" ] || die "go list named no module"
 
 {
   cat << 'EOF'
@@ -40,14 +40,10 @@ EOF
 
   section "1. Go and the Go modules in the binary"
   entry "Go $(go env GOVERSION | sed 's/^go//'): the runtime and the standard library (LICENSE)" "$(go env GOROOT)/LICENSE"
-  while IFS=$'\t' read -r module dir; do
-    files="$(ls "$dir" | grep -iE '^(LICEN[SC]E|COPYING|UNLICEN[SC]E|NOTICE)' || true)"
-    echo "$files" | grep -qivE '^(NOTICE|$)' || die "$module has no licence file"
-    while IFS= read -r file; do entry "$module ($file)" "$dir/$file"; done <<< "$files"
-  done <<< "$modules"
+  bun scripts/lib/licenses.js go <<< "$packages"
 
   section "2. The packages and the fonts in the web UI"
-  (cd web && bun ../scripts/lib/npm-licenses.js)
+  (cd web && bun ../scripts/lib/licenses.js npm)
 
   section "3. What else the container image holds"
   cat << 'EOF'

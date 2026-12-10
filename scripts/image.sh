@@ -16,7 +16,8 @@ mkdir -p .cache/image/licenses
 cp LICENSE NOTICE .cache/image/licenses/
 bash scripts/notices.sh .cache/image/licenses/THIRD_PARTY_NOTICES.txt
 base=gcr.io/distroless/static-debian12:nonroot
-trivy=ghcr.io/aquasecurity/trivy:0.77.0 # image scanner version (spec 031)
+# Image scanner version (spec 031). On a new one, compare its NOTICE with the one in scripts/notices.sh.
+trivy=ghcr.io/aquasecurity/trivy:0.77.0
 if [ -n "${RSG_REGISTRY:-}" ]; then
   base="$RSG_REGISTRY/distroless/static-debian12:nonroot"
   trivy="$RSG_REGISTRY/${trivy#ghcr.io/}"
