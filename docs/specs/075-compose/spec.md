@@ -41,8 +41,9 @@ Files: `docker-compose.yml`; `scripts/bump.sh`, `scripts/release.sh`; `.github/w
 - `scripts/bump.sh`: its substitution, run on a copy of the file, changes one line, the gateway's image, to the new version (the database address, which holds the same letters, and the `postgres` image stay); `patch -n` still prints 0.1.2.
 - The file parses as YAML with the two services and the two volumes.
 - The health check's probe over TCP exits 0 in the dev services' `postgres:18-alpine`.
+- CI on `main`, with the file: the step "Compose file" (`docker compose config -q`) passed, so compose itself accepts the file, the required variable and the `depends_on` condition included.
 
 ## Handoff
 
-- Not run: `docker compose` itself, on any machine. What compose adds to the replay (the variable that is required, `depends_on` with the health check, `docker compose cp`) is checked only by CI's `docker compose config -q`, after a push. The first `docker compose up -d` on a machine with Docker ticks the last task.
+- Not run: `docker compose up` itself, on any machine. Compose has parsed the file (CI); that it starts both, waits for the database and gives out the password file is known from the replay by hand only. The first `docker compose up -d` on a machine with Docker ticks the last task.
 - A release's CI run parses the file before that release's image is published; nothing in CI pulls the image.
