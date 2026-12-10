@@ -16,6 +16,14 @@ Repository Secure Gateway (`rsg`) sits between your builds and the places packag
 
 It is one static binary with its web UI inside, and PostgreSQL is the only service it needs.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-it-works-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/how-it-works-light.svg">
+    <img src="docs/assets/how-it-works-light.svg" alt="How the gateway works. A package from a public registry is stored, passes three checks in order (malicious, whitelist, policy rules) and is served to the build. Then an advisory names another package as malicious: it is stopped at the first check, the build gets a 403 with the reason, and the audit log records it." width="720">
+  </picture>
+</p>
+
 ## Use cases
 
 ### Supply chain security

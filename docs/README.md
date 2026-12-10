@@ -116,3 +116,4 @@ Current state, gotchas, and the next step for whoever picks this up.
 | 071 | ["Add exception" opens its form where it is asked](specs/071-exception-in-place/spec.md) | Done |
 | 072 | [Releases; version 0.1.0](specs/072-release/spec.md) | Done |
 | 073 | [The logo and the project's README](specs/073-logo-readme/spec.md) | Done |
+| 074 | [Animated drawings in the README](specs/074-readme-animations/spec.md) | In progress |
