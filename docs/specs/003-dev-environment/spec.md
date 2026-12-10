@@ -33,6 +33,7 @@ LICENSE, NOTICE               Apache License 2.0 (spec 072)
 docs/                         all documentation (README, one folder per spec, INSTALL.md, CHANGELOG.md, SECURITY.md, assets/)
 scripts/
   lib/env.sh                  sourced by every script and the hook; single source of env values
+  lib/npm-licenses.js         the web UI's part of notices.sh
   env.local.sh                gitignored: internal repo endpoints
   env.local.example.sh        template for env.local.sh
   forbidden.local.txt         gitignored: regexes that must never appear in tracked files
@@ -42,6 +43,7 @@ scripts/
   dev-services.sh / .cmd      up | wait | down | status | reset  (Postgres, SeaweedFS, LDAP, IdP as containers)
   image.sh / .cmd             container image via wslc build (spec 029): [tag] [version], default rsg:dev and dev
   release.sh / .cmd           check, test, build and scan a release into .cache/release/<version>/ (spec 072)
+  notices.sh / .cmd           the third-party notices of a build (spec 072)
   bump.sh / .cmd              patch | minor | major: the next version into the chart and the changelog (spec 072)
   perf.sh / .cmd              performance scenarios (spec 033): -run P3, -perf.scale=0.25, -perf.soak=10m; report in .tmp/perf/
   e2e.sh / .cmd               use-case tests with real clients (spec 032): -run X, -short, -v

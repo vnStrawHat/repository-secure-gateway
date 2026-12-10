@@ -54,7 +54,7 @@ stage_build() {
   done
   "$RSG_CONTAINER" image save -o "$(native "$out/rsg-$v-image-linux-amd64.tar")" "rsg:$v"
   "$helm" package deploy/helm/rsg -d "$out" >/dev/null
-  cp rsg.example.yaml docs/INSTALL.md docs/CHANGELOG.md "$out/"
+  cp rsg.example.yaml docs/INSTALL.md docs/CHANGELOG.md LICENSE NOTICE .cache/image/licenses/THIRD_PARTY_NOTICES.txt "$out/"
   # The release's notes: its section of the changelog, without the heading.
   awk -v v="$v" 'index($0, "## " v " ") == 1 { on = 1; next } /^## / { on = 0 } on' docs/CHANGELOG.md | sed '1{/^$/d}' > "$out/RELEASE_NOTES.md"
   [ -s "$out/RELEASE_NOTES.md" ] || die "the section of $v in docs/CHANGELOG.md is empty"
@@ -90,7 +90,7 @@ stage_scan() {
   done < <(find "$scan" "$out" -type f ! -name '*.tar' -print0)
   rm -rf "$scan"
   [ "$found" = 0 ] || die "the artifacts hold what must not leave this machine"
-  (cd "$out" && sha256sum rsg-* rsg.example.yaml INSTALL.md CHANGELOG.md RELEASE_NOTES.md > SHA256SUMS)
+  (cd "$out" && sha256sum rsg-* rsg.example.yaml INSTALL.md CHANGELOG.md RELEASE_NOTES.md LICENSE NOTICE THIRD_PARTY_NOTICES.txt > SHA256SUMS)
   ls -l "$out"
   echo "release: $v is built in $out"
 }

@@ -1,4 +1,5 @@
-# Only the prebuilt binary is sent to the image build.
+# Only the prebuilt binary and the licences are sent to the image build.
 *
 !.cache/image/rsg
+!.cache/image/licenses
 !.cache/image/data

@@ -1,6 +1,6 @@
 # 072: Releases; version 0.1.0
 
-Status: In progress · Updated: 2026-12-09
+Status: Done · Updated: 2026-12-10
 
 ## Context
 
@@ -28,6 +28,7 @@ Non-goals: a multi-arch image; the version in the web UI; the use-case tests ([0
 | 10 | `docs/CHANGELOG.md` has one section per version, newest first, headed `## <version> - <date>`. It is the one document that keeps history | A reader of a release needs what changed; the specs state only the present |
 | 11 | `docs/INSTALL.md` is the operator's guide: requirements, the three ways to run, first sign-in, upgrade and backup. It links nothing, so it reads the same beside the artifacts | The specs are written for contributors |
 | 12 | The licence is Apache 2.0, the owner's choice: `LICENSE` and `NOTICE` at the root, the image's label `org.opencontainers.image.licenses`. `docs/SECURITY.md` says how to report a vulnerability in private, through the repository's Security tab | A public repository without a licence grants nothing; a security product needs a private way in |
+| 13 | The licences travel with the copies. `scripts/notices.sh <file>` writes the third-party notices: the licence texts of Go, of the Go modules in the three builds and of the npm packages the web UI is built from (its `dependencies` with what they need, the fonts among them, and the build tools whose output is in the bundle), then what else the image holds: the image scanner with its notice, and the base image's Debian packages, whose copyright files the image keeps. A module or a package without a licence file fails it. `scripts/image.sh` puts `LICENSE`, `NOTICE` and `THIRD_PARTY_NOTICES.txt` in the image under `/licenses`; a release has the three among its artifacts | Each licence asks for its text beside the copies. A plain binary carries no file, so the three stand beside it in the release. The licences of what the scanner's binary is built from are not listed: they are in its source |
 
 `scripts/release.sh <version> [stage ...]`:
 
@@ -36,7 +37,7 @@ Non-goals: a multi-arch image; the version in the web UI; the use-case tests ([0
 | Any | Refuses a version that is not `X.Y.Z[-pre]`, a stage it does not know, and a machine with no `helm` in `.cache/bin` or on `PATH` |
 | `check` | Refuses a branch other than `main`; a tree that is not clean; a `Chart.yaml` whose `version` or `appVersion` differs; a changelog without the version's section. Runs `scripts/check-leaks.sh`, where the gitignored pattern file exists |
 | `test` | `scripts/test.sh -count=1 -timeout 30m` (needs the dev services); the UI's typecheck and tests |
-| `build` | Builds the web UI, the image `rsg:<version>` and binaries for linux/amd64, linux/arm64 and windows/amd64 (`CGO_ENABLED=0`, `-trimpath`, stripped). Packs the image as a tar, the chart (`helm package`), `rsg.example.yaml`, `INSTALL.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md`: the version's section of the changelog (an empty one fails the release) |
+| `build` | Builds the web UI, the image `rsg:<version>` and binaries for linux/amd64, linux/arm64 and windows/amd64 (`CGO_ENABLED=0`, `-trimpath`, stripped). Packs the image as a tar, the chart (`helm package`), `rsg.example.yaml`, `INSTALL.md`, `CHANGELOG.md`, `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.txt` as the image build wrote it, and `RELEASE_NOTES.md`: the version's section of the changelog (an empty one fails the release) |
 | `scan` | Refuses when nothing is built. Scans every artifact, the image's layers and config included, for the paths of the project and of the home directory and for the patterns under the pattern file's heading `# confidential`; a match fails the release. On a GitHub runner the home directory is left out: it is every runner's, and a binary built on one, like the bundled scanner, carries it. The file's other patterns are for the text of tracked files: a binary's symbols match them by chance. Ends with `SHA256SUMS` over the artifacts |
 
 Artifacts of version `V`:
@@ -47,6 +48,7 @@ Artifacts of version `V`:
 | `rsg-V-image-linux-amd64.tar` | The image `rsg:V` with the image scanner, to `load` into a container runtime |
 | `rsg-V.tgz` | The Helm chart |
 | `rsg.example.yaml`, `INSTALL.md`, `CHANGELOG.md` | The config template and the two documents |
+| `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.txt` | The gateway's licence and notice; the licences of what it is built from |
 | `RELEASE_NOTES.md` | What this release holds: the summary given when it was made, then its changes |
 | `SHA256SUMS` | Checksums of the files above |
 
@@ -60,8 +62,9 @@ Files:
 |---|---|
 | `internal/platform/version/version.go`, `cmd/rsg/main.go` | The version, `-version`, the log line |
 | `scripts/bump.sh`, `release.sh` and their `.cmd`; `scripts/image.sh`, `dev-services.sh`, `lib/env.sh` | The version step; the build; the container CLI and `wait` |
+| `scripts/notices.sh` and its `.cmd`, `scripts/lib/npm-licenses.js` | The third-party notices; the web UI's part of them |
 | `.github/workflows/ci.yml`, `release.yml` | The two workflows |
-| `Dockerfile` | The labels |
+| `Dockerfile`, `.dockerignore` | The labels; `/licenses` |
 | `deploy/helm/rsg/Chart.yaml`, `values.yaml`, `templates/deployment.yaml` | `appVersion`; the tag's default |
 | `docs/CHANGELOG.md`, `docs/INSTALL.md` | The two documents |
 | `LICENSE`, `NOTICE`, `docs/SECURITY.md` | The licence; the security policy |
@@ -75,29 +78,29 @@ Files:
 - [x] `docs/CHANGELOG.md`, `docs/INSTALL.md`; 002, 003, 029 and the README
 - [x] The checks of 0.1.0 (Verification)
 - [x] The licence and the security policy
-- [ ] Third-party notices in the artifacts
-- [ ] By the owner: the first run of the Release workflow with `minor`
+- [x] The first release, 0.1.0, by the Release workflow
+- [x] Third-party notices in the artifacts
 
 ## Verification
 
 - `go build ./cmd/rsg && rsg -version` prints `rsg dev (<commit>)`; a build by `scripts/release.sh 0.1.0` prints `rsg 0.1.0 (<commit>)`.
 - `helm template` renders `image: "rsg:0.1.0"`, and `rsg:dev` with `--set image.tag=dev`.
 - `scripts/bump.sh`, in a clone with made-up tags: without a tag `minor -n` prints 0.1.0 and `patch` is refused; `minor` leaves the chart and the hand-written section as they are; after `v0.1.0`, `patch` gives 0.1.1 and a section made from the commits; with `RELEASE_NOTES` the summary is the section's first paragraph in both.
-- `scripts/release.sh 0.1.0` on a clean `main` ends with the artifacts, `RELEASE_NOTES.md` among them, and `SHA256SUMS`, which `sha256sum -c` accepts; with a changed file in the tree it refuses.
+- `scripts/release.sh 0.1.0` on a clean `main` ends with the artifacts, `RELEASE_NOTES.md` and the three licence files among them, and `SHA256SUMS`, which `sha256sum -c` accepts; with a changed file in the tree it refuses.
+- `scripts/notices.sh`: the modules it names are the `dep` lines of `go version -m` on the three binaries; with a package's licence file moved away it fails and names the package. The image's layers hold `/licenses` with the three files, the notices byte for byte the release's.
 - Stages run alone: `check` passes on a clean `main` and refuses on a branch; `test build scan` ends with the artifacts; an unknown stage is refused, and `scan` of a version that is not built.
 - `scan` with the home directory of a runner: it passes with `GITHUB_ACTIONS` set and fails on the scanner's layer without it.
 - `scripts/dev-services.sh wait` prints `dev services: ready`.
-- The workflows parse as YAML, and each `run:` line is a script run here. CI runs on GitHub on a push to `main` and passes: the UI's checks, the dev services on `docker` with public images, and the Go suite (37 packages, 4 minutes in all). It skips four tests, the manual checks against real data, which need a setup of their own: `TestLiveUpstream` (`RSG_LIVE_UPSTREAM_URL`), `TestRealLoad` (`OSV_REAL`), `TestRealOS` and `TestRealUbuntuRedHat` (`OS_REAL`); the tests against Postgres, S3, LDAP and the IdP all run. The Release workflow ran on a runner as far as the build, when `scripts/release.sh` was one step: the version step, the suite, the image, the binaries and the chart package.
+- The workflows parse as YAML, and each `run:` line is a script run here. CI runs on GitHub on a push to `main` and passes: the UI's checks, the dev services on `docker` with public images, and the Go suite (37 packages, 4 minutes in all). It skips four tests, the manual checks against real data, which need a setup of their own: `TestLiveUpstream` (`RSG_LIVE_UPSTREAM_URL`), `TestRealLoad` (`OSV_REAL`), `TestRealOS` and `TestRealUbuntuRedHat` (`OS_REAL`); the tests against Postgres, S3, LDAP and the IdP all run. The Release workflow, run with `minor`, made 0.1.0: every step passed, the release `v0.1.0` has its files, and the image and the chart are pulled from ghcr.io without signing in.
 - `scripts/e2e.sh` passes.
 - The image `rsg:0.1.0` against an empty database: `/readyz` 200, the admin signs in, the log's first line names 0.1.0.
 - The forbidden patterns over `git log --all -p`: no match.
 
 ## Handoff
 
-- Open: the third-party notices, and the owner's part (Tasks).
-- The checks ran on Windows with `wslc`, and CI on GitHub. The Release workflow ran there as far as the build, with `minor`, when `scripts/release.sh` was one step. Untried on a runner: the four stages as steps, the scan of the artifacts without the runner's home, the push of the commit and the tag, the release itself, the image and the chart on ghcr.io.
-- `scripts/release.sh 0.1.0` built the artifacts here from `main`; the release itself is built again by the workflow, from the release commit.
+- 0.1.0 is released, without the licence files: they come with the next release. `scripts/notices.sh` and the image's `/licenses` ran on Windows with `wslc` only, not yet on a runner.
+- The notices do not list the licences of what the scanner's binary is built from (decision 13).
+- A new Go module or npm package without a licence file at its root stops the image build: add its text by hand in `scripts/notices.sh`, or replace it.
 - `scripts/e2e.sh -v`: 21 tests pass. Skipped, for lack of their setup: the database outage of O4 (`E2E_PG_CONTAINER`) and a real image scan of D6 (`E2E_TRIVY` and a scanner database).
 - `TestLease` (054) failed once in a full run, where every package shares the test database; its renewals now have twice the room.
 - The Release workflow pushes the image and the chart to ghcr.io. Drop the step "Publish the image and the chart" and `packages: write` to keep a release to its attached files.
-- Not done: the artifacts carry no third-party notices (the Go and npm modules built in, the UI's font, the bundled scanner). Add them before the first release.

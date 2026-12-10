@@ -9,6 +9,7 @@ ARG VERSION=dev
 LABEL org.opencontainers.image.title="Repository Secure Gateway" org.opencontainers.image.version="${VERSION}" org.opencontainers.image.licenses="Apache-2.0"
 COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
 COPY .cache/image/rsg /rsg
+COPY .cache/image/licenses /licenses
 # An empty /data owned by the runtime user (no shell in the base image to mkdir).
 COPY --chown=65532:65532 .cache/image/data /data
 USER 65532:65532

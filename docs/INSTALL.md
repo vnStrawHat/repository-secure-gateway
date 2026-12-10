@@ -1,6 +1,6 @@
 # Install and operate
 
-For whoever runs Repository Secure Gateway (`rsg`) from a release. A release holds the binaries, the container image as a tar, the Helm chart, `rsg.example.yaml`, this guide, `RELEASE_NOTES.md`, `CHANGELOG.md` and `SHA256SUMS`; check the files with `sha256sum -c SHA256SUMS`.
+For whoever runs Repository Secure Gateway (`rsg`) from a release. A release holds the binaries, the container image as a tar, the Helm chart, `rsg.example.yaml`, this guide, `RELEASE_NOTES.md`, `CHANGELOG.md`, the licences (`LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.txt`; in the image under `/licenses`) and `SHA256SUMS`; check the files with `sha256sum -c SHA256SUMS`.
 
 ## Requirements
 

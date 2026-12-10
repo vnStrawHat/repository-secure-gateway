@@ -114,5 +114,5 @@ Current state, gotchas, and the next step for whoever picks this up.
 | 069 | [A file's details in groups; its downloads by day; delete a stored file](specs/069-file-details/spec.md) | Done |
 | 070 | [Browse: a version's decision in the tree; an advisory in a sheet](specs/070-browse-decisions/spec.md) | Done |
 | 071 | ["Add exception" opens its form where it is asked](specs/071-exception-in-place/spec.md) | Done |
-| 072 | [Releases; version 0.1.0](specs/072-release/spec.md) | In progress |
+| 072 | [Releases; version 0.1.0](specs/072-release/spec.md) | Done |
 | 073 | [The logo and the project's README](specs/073-logo-readme/spec.md) | Done |
