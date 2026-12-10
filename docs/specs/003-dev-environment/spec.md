@@ -116,22 +116,23 @@ type(scope)!: description
 body: what changed and why, wrapped at 72
 
 BREAKING CHANGE: what a user must do
+Spec: 072
 Co-Authored-By: Name <address>
 ```
 
 | Part | Rule |
 |---|---|
 | type | `feat` (a user gets something new), `fix` (a fault is repaired), `docs`, `style` (formatting only), `refactor`, `perf`, `test`, `build` (scripts, image, chart, dependencies), `ci`, `chore`, `revert` |
-| scope | The number of the spec the change belongs to: `feat(072): ...`. `chore(release): 0.1.0` is the commit that sets a version |
+| scope | The part of the code the change is in, one of: `web` (the web UI); a package group under `internal/` (`api`, `platform`, `repository`, `security`, `storage`, `supplychain`, `e2e`, `perf`); `image`, `chart`; `release` (the version, the release build and its workflow; `chore(release): 0.1.0` is the commit that sets a version); `dev` (the dev environment, its scripts and checks, CI). Left out when a change is in no one part: `docs: ...` |
 | `!` | After the type or the scope when the change breaks a user: an API field or route, a config key, a stored format. The footer `BREAKING CHANGE:` then says what to do |
 | description | Imperative, lower case first, no full stop; the subject line is at most 72 characters |
-| footers | `BREAKING CHANGE:`, then trailers such as `Co-Authored-By:` |
+| footers | `BREAKING CHANGE:`; `Spec: NNN`, the spec the change belongs to; then trailers such as `Co-Authored-By:` |
 | a change of two kinds | Two commits, each of one type |
 | merge | Fast-forward only (`git merge --ff-only <branch>`; rebase a branch that fell behind), so every commit on `main` is conventional and there is no merge commit. On GitHub: rebase, or squash under a conventional title |
 
 Versions follow from the types ([Semantic Versioning](https://semver.org/)): `fix` raises the patch, `feat` the minor, a breaking change the major; before 1.0.0 a breaking change raises the minor.
 
-`scripts/check-commits.sh [range]` fails on a subject that is not of this form. Commits made before the rule keep their messages.
+`scripts/check-commits.sh [range]` fails on a subject that is not of this form, a scope outside the list included. Commits made before a rule keep their messages: up to 0.1.0 the scope was the spec's number.
 
 ### Confidentiality rules
 

@@ -10,7 +10,7 @@ Read [docs/README.md](docs/README.md) first, then the spec you are working on in
 - **Code layout:** group packages by domain under `internal/` and split each package into files by concern; no catch-all files. Layout: 002 §2.
 - **Confidential values** (internal hostnames, credentials) live only in gitignored files: `scripts/env.local.sh`, `scripts/forbidden.local.txt`.
 - Run `scripts/check-leaks.sh` before every commit. It greps tracked files for the patterns in `scripts/forbidden.local.txt`.
-- **Commits are [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):** `type(scope): description`, the scope being the spec's number, e.g. `feat(072): report the version`. Merge a branch fast-forward only. Run `scripts/check-commits.sh` before merging. Rules: 003, "Commit messages".
+- **Commits are [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):** `type(scope): description`, the scope being the part of the code, e.g. `feat(web): ...`, `fix(api): ...`, and the spec named in a footer, `Spec: 072`. Merge a branch fast-forward only. Run `scripts/check-commits.sh` before merging. Rules: 003, "Commit messages".
 
 ## Environment
 
