@@ -117,3 +117,4 @@ Current state, gotchas, and the next step for whoever picks this up.
 | 072 | [Releases; version 0.1.0](specs/072-release/spec.md) | Done |
 | 073 | [The logo and the project's README](specs/073-logo-readme/spec.md) | Done |
 | 074 | [Animated drawings in the README](specs/074-readme-animations/spec.md) | Done |
+| 075 | [A compose file](specs/075-compose/spec.md) | In progress |

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Set the version of the next release (spec 072): raise the last release's by
-# one part, write it into the chart and give the changelog its section, dated
-# today. It changes files; committing and tagging is the Release workflow's.
+# one part, write it into the chart and the compose file and give the changelog
+# its section, dated today. It changes files; committing and tagging is the Release workflow's.
 #   scripts/bump.sh patch|minor|major [-n]      -n: print the version, change nothing
 #   RELEASE_NOTES="..."   a summary of the release, put at the top of its section
 # The last release is the highest tag vX.Y.Z; without one it is 0.0.0, so the
@@ -35,6 +35,9 @@ if [ "$dry" = -n ]; then echo "$next"; exit 0; fi
 [ -z "$dry" ] || die "usage: scripts/bump.sh patch|minor|major [-n]"
 
 sed -i -e "s/^version: .*/version: $next/" -e "s/^appVersion: .*/appVersion: \"$next\"/" "$chart"
+# The image the compose file starts (spec 075).
+sed -i -E "s|^( *image: [^ ]+/rsg:)[^ ]+|\1$next|" docker-compose.yml
+grep -Eq "^ *image: [^ ]+/rsg:$next( |$)" docker-compose.yml || die "docker-compose.yml names no image to set to $next"
 
 today=$(date -u +%F)
 mkdir -p .tmp

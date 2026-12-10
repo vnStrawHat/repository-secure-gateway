@@ -45,13 +45,14 @@ scripts/
   image.sh / .cmd             container image via wslc build (spec 029): [tag] [version], default rsg:dev and dev
   release.sh / .cmd           check, test, build and scan a release into .cache/release/<version>/ (spec 072)
   notices.sh / .cmd           the third-party notices of a build (spec 072)
-  bump.sh / .cmd              patch | minor | major: the next version into the chart and the changelog (spec 072)
+  bump.sh / .cmd              patch | minor | major: the next version into the chart, the compose file and the changelog (spec 072)
   perf.sh / .cmd              performance scenarios (spec 033): -run P3, -perf.scale=0.25, -perf.soak=10m; report in .tmp/perf/
   e2e.sh / .cmd               use-case tests with real clients (spec 032): -run X, -short, -v
                               env: E2E_KEEP=1 keeps .tmp/e2e/<db>/, E2E_TRIVY=<trivy>, E2E_PG_CONTAINER=rsg-postgres, E2E_LARGE_MB=<n>
   ldap-seed.ldif, idp-realm.json  test directory and IdP realm for dev-services
 deploy/helm/rsg/              Helm chart (spec 029); lint with .cache/bin/helm
 Dockerfile, .dockerignore     runtime image from the prebuilt binary in .cache/image/
+docker-compose.yml            the released image and a PostgreSQL, to try the gateway (spec 075)
 .tmp/                         all temp files; dev-services data in .tmp/dev-services/
 .cache/go/ .cache/npm/ .cache/lint/
 data/                         rsg data_dir when running locally

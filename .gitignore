@@ -5,6 +5,8 @@ scripts/forbidden.local.txt
 CLAUDE.local.md
 .claude/worktrees/
 rsg.dev.yaml
+.env
+/initial-admin-password
 
 # generated / caches / runtime data
 .tmp/

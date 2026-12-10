@@ -1,0 +1,51 @@
+# Repository Secure Gateway with its PostgreSQL, for a first look or one small host.
+#
+#   echo "RSG_SECRET_KEY=$(head -c 32 /dev/urandom | base64)" > .env
+#   docker compose up -d
+#   docker compose cp rsg:/data/initial-admin-password .     # the password of "admin"
+#
+# Then open http://127.0.0.1:8080. Keep .env: the key encrypts the secrets kept
+# in the database. More: docs/INSTALL.md, "Run with Docker Compose".
+#
+# Variables, read from .env or the shell:
+#   RSG_SECRET_KEY               required: 32 random bytes, base64
+#   RSG_INITIAL_ADMIN_PASSWORD   optional: the first password of "admin", in place of a generated one
+#   RSG_PUBLISH                  optional: where the gateway answers on the host (default 127.0.0.1:8080)
+
+services:
+  rsg:
+    image: ghcr.io/vnstrawhat/rsg:0.1.1 # scripts/bump.sh writes each release's version here
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RSG_DATABASE_DSN: postgres://rsg:rsg@postgres:5432/rsg?sslmode=disable
+      RSG_SECRET_KEY: ${RSG_SECRET_KEY:?set it in .env, see the head of docker-compose.yml}
+      RSG_INITIAL_ADMIN_PASSWORD: ${RSG_INITIAL_ADMIN_PASSWORD:-}
+    ports:
+      # This host only. RSG_PUBLISH=8080 answers on every interface: put HTTPS in front first.
+      - "${RSG_PUBLISH:-127.0.0.1:8080}:8080"
+    volumes:
+      - rsg-data:/data
+
+  # Reached by the gateway only: no port of it is published, hence the plain password.
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rsg
+      POSTGRES_PASSWORD: rsg
+      POSTGRES_DB: rsg
+    healthcheck:
+      # Over TCP: the server that initialises the database answers on the socket only.
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "rsg", "-d", "rsg"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+volumes:
+  rsg-data:
+  postgres-data:

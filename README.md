@@ -109,14 +109,24 @@ Raw repositories have no policy: they hold files, not versions of packages.
 
 ## Run it
 
-A release holds the binaries, the container image, the Helm chart and a config template. With an empty PostgreSQL database:
+With Docker, the gateway and its PostgreSQL start from the [compose file](docker-compose.yml):
+
+```
+echo "RSG_SECRET_KEY=$(head -c 32 /dev/urandom | base64)" > .env
+docker compose up -d
+docker compose cp rsg:/data/initial-admin-password .    # the password of "admin"
+```
+
+Then open http://127.0.0.1:8080.
+
+A release holds the binaries, the container image, the Helm chart, the compose file and a config template. To run the binary with an empty PostgreSQL database:
 
 ```
 cp rsg.example.yaml rsg.yaml    # set database.dsn, secret_key, data_dir, listen
 rsg -config rsg.yaml
 ```
 
-The first start applies the database migrations and creates one administrator. Requirements, the container image, the chart, the first sign-in, upgrades and backups are in [docs/INSTALL.md](docs/INSTALL.md). What each release holds is in [docs/CHANGELOG.md](docs/CHANGELOG.md).
+The first start applies the database migrations and creates one administrator. Requirements, Docker Compose, the container image, the chart, the first sign-in, upgrades and backups are in [docs/INSTALL.md](docs/INSTALL.md). What each release holds is in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ## Develop
 

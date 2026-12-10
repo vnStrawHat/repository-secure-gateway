@@ -1,6 +1,6 @@
 # Install and operate
 
-For whoever runs Repository Secure Gateway (`rsg`) from a release. A release holds the binaries, the container image as a tar, the Helm chart, `rsg.example.yaml`, this guide, `RELEASE_NOTES.md`, `CHANGELOG.md`, the licences (`LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.txt`; in the image under `/licenses`) and `SHA256SUMS`; check the files with `sha256sum -c SHA256SUMS`.
+For whoever runs Repository Secure Gateway (`rsg`) from a release. A release holds the binaries, the container image as a tar, the Helm chart, `docker-compose.yml`, `rsg.example.yaml`, this guide, `RELEASE_NOTES.md`, `CHANGELOG.md`, the licences (`LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.txt`; in the image under `/licenses`) and `SHA256SUMS`; check the files with `sha256sum -c SHA256SUMS`.
 
 ## Requirements
 
@@ -12,6 +12,26 @@ For whoever runs Repository Secure Gateway (`rsg`) from a release. A release hol
 | The image scanner | Only for scanning Docker images. The container image brings it; beside the plain binary, put `trivy` on `PATH` or name it in `scanner.trivy` |
 
 Everything else (repositories, blob stores, sign-in sources, policies) is configured in the web UI or through the API after the first start.
+
+## Run with Docker Compose
+
+For a first look, or one small host. `docker-compose.yml` starts the gateway's image, pulled from `ghcr.io`, and a PostgreSQL only the gateway reaches; the data of both is kept in two named volumes.
+
+```
+echo "RSG_SECRET_KEY=$(head -c 32 /dev/urandom | base64)" > .env
+docker compose up -d
+docker compose cp rsg:/data/initial-admin-password .
+```
+
+| Variable, in `.env` or the shell | |
+|---|---|
+| `RSG_SECRET_KEY` | required. Keep `.env`: without the same key the secrets in the database cannot be read |
+| `RSG_INITIAL_ADMIN_PASSWORD` | optional, see "First sign-in" |
+| `RSG_PUBLISH` | optional: where the gateway answers on the host. Default `127.0.0.1:8080`, this host only; `8080` is every interface, and then HTTPS belongs in front of it |
+
+- Upgrade: take the new release's `docker-compose.yml`, which names its image, then `docker compose up -d` again, after the steps of "Upgrade".
+- `docker compose down` keeps the volumes; `docker compose down -v` deletes the gateway's data and the database.
+- Back up the two volumes and `.env`.
 
 ## Run the binary
 
