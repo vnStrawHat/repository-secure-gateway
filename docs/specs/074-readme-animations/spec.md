@@ -1,6 +1,6 @@
 # 074: Animated drawings in the README
 
-Status: In progress · Updated: 2026-12-10
+Status: Done · Updated: 2026-12-10
 
 ## Context
 
@@ -100,14 +100,15 @@ Files: `docs/assets/how-it-works-light.svg`, `supply-chain-light.svg`, `access-c
 - [x] Supply chain security
 - [x] Access control
 - [x] Repositories
-- [ ] Seen on GitHub: they move, and they follow the theme
+- [x] Seen on GitHub: they move, and they follow the theme
 
 ## Verification
 
 - Stills of the eight files at 720 wide, on white and on `#0d1117`, without animation and at four to six times of each loop: nothing overlaps at rest, every label reads, and each still shows what its table says for its time.
 - The files hold none of the forbidden patterns.
+- On the repository's page on GitHub, in a browser at 1280 wide: the five pictures of the README are shown 720 wide; two screenshots of a drawing five seconds apart differ; with the colour scheme set to dark the page asks for the five `-dark` files, with light for the `-light` ones.
 
 ## Handoff
 
-- The four drawings are made and are in the README. Not seen yet: the files moving on GitHub, where the proof is.
+- Done. The four drawings are in the README and move on GitHub, in both inks. Not seen: GitHub's own mobile app; a reader who asked for reduced motion (the rule is in each file; stills without animation were looked at).
 - On a narrow screen 720 becomes the screen's width and the type is small: at 360 the shapes read, the words hardly.
