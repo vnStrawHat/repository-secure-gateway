@@ -1,6 +1,6 @@
 # 063: Settings in cards
 
-Status: Done · Updated: 2026-12-09
+Status: Done · Updated: 2026-12-10
 
 ## Context
 
@@ -17,7 +17,7 @@ Non-goals: changing a setting, its control or its text; the one Save in the page
 | # | Decision | Why |
 |---|---|---|
 | 1 | The page keeps its centred column and its tab strip in that column (055); a tab with unsaved changes keeps its dot | Room at the left and right of a form |
-| 2 | Each tab starts with `TabHead` (plain: no padding or rule, the column has its own): the tab's title and one line | 062 |
+| 2 | Each tab starts with `TabHead` (plain: no padding or rule, the column has its own) without a title: one line, 16px under the strip and 16px over the cards' frame | The strip right above names the tab; the owner's choice. The line stands midway between the two rules |
 | 3 | Under the head, the tab's groups are in one frame (`Cards`), joined by a 1px rule. A group (`SettingsGroup`) is a cell as it is everywhere: a 32px head on the card surface with the group's name and its one action, then its rows on the panel's ground | The cells of a repository's sheet |
 | 4 | A group has no line of its own: its name and its rows say what it is. A group's further card ("Status", "Test message") is a head of the same kind inside the group's cell | The tab's line introduces its groups |
 | 5 | A cell's rows are one column at every width, and the page's column is 864px at most. A setting is one row: label and description (12px type) at the left, the control in the right third of the row; a tall control (a textarea) keeps its label at the top. No rule between rows: 6px above and below each, 8px above the first and under the last; a row with a 32px control is 44px, 48px with a description. In a cell under 576px the control is under its label | One setting a line, read left to right; a control of 277px in the 864px column: a field no longer than what usually goes in it |
@@ -25,7 +25,7 @@ Non-goals: changing a setting, its control or its text; the one Save in the page
 | 7 | A group's action in the head is a 24px button | The head is 32px |
 | 8 | A group's further card has a rule above and below its head | Rows have no rule of their own |
 | 9 | A tab's line and a setting's description are one short line with one idea: what an empty or a special value does, or the form of the value. A limit is said by the field's error | Read at a glance; the row stays one line of text under its name |
-| 10 | A card's name does not repeat its tab's: under "Sign-in providers" the card is "Providers", under "Signing keys" "Keys" | The tab's title is right above it |
+| 10 | A card's name does not repeat its tab's: under "Sign-in providers" the card is "Providers", under "Signing keys" "Keys" | The tab's name is right above it, in the strip |
 
 Heads:
 
@@ -60,6 +60,7 @@ Files: `web/src/features/settings/SettingsPage.tsx`, `parts.tsx`, and the seven 
 - Done. Measured on the embedded build in dark. At 1440 every tab: the column is 864px, centred; the head is at its top and the cards' frame 16px under it; two cards are 1px apart; a card's rows are one column with no rule between them, 8px over the first and under the last; a card's head is on the card surface (`#15181b`), its rows on the panel's ground (`#0f0f10`), which is also the ground around the column. A row is 44px, 48px with a description; one whose description wraps is taller; the control is 277px, the row's right third; a textarea's label is at its top. The head of a further card ("Status", "Test message") has a rule above and below. At 1920 the column is still 864px, centred, with one column of rows. At 400 the column is the window less 16px each side, a control is under its label at the full width, and a card's head keeps its action on one line.
 - At 1440 every tab's line and every setting's description is one line of text, and no card is named as its tab is.
 - A changed field (not saved) marks its tab, enables Save, and is still there after another tab was opened.
-- While a group loads its card is absent; a tab with nothing loaded shows its head only.
+- While a group loads its card is absent; a tab with nothing loaded shows its line only.
+- Without the title (decision 2), seen at 1440x900 in dark on Notifications and Signing keys: the line is 16px under the strip's rule and the cards' frame 16px under the line.
 - A value of 30 characters or more in a monospace field does not fit the 277px control and scrolls in it.
 - Not seen: General and Image scanner at 400; light; a role that may only read; a sign-in provider, a channel or a signing key in its table (the dev data has none of the last two).

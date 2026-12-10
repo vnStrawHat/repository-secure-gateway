@@ -40,8 +40,8 @@ export function SettingsPage() {
 
 // The centred column: a row reads well up to 864px.
 const column = "mx-auto w-[min(100%_-_2rem,54rem)]";
-// A tab: its head, then its cards.
-const group = cn(column, "flex flex-col gap-4 py-6");
+// A tab: its line, then its cards. The line has the same 16px above and below.
+const group = cn(column, "flex flex-col gap-4 pt-4 pb-6");
 
 /** A tab's cards (spec 063): one frame, the groups joined by a 1px rule. */
 function Cards({ children }: { children: ReactNode }) {
@@ -129,7 +129,7 @@ function Settings({
             Panels stay mounted, so a change waits for Save while another group is open. */}
         {settingsRead && (
           <TabsContent value="general" keepMounted className={group}>
-            <TabHead plain title={labels.general}>Outbound connections and the download history</TabHead>
+            <TabHead plain>Outbound connections and the download history</TabHead>
             <Cards>
               {outbound.data && <OutboundSection initial={outbound.data} canEdit={canEdit} />}
               {retention.data && <RetentionSection initial={retention.data} canEdit={canEdit} />}
@@ -138,7 +138,7 @@ function Settings({
         )}
         {usersRead && (
           <TabsContent value="sign-in" className={group}>
-            <TabHead plain title={labels["sign-in"]}>Directories and single sign-on, asked in order</TabHead>
+            <TabHead plain>Directories and single sign-on, asked in order</TabHead>
             <Cards>
               <ProvidersSection roles={roles.data ?? []} canEdit={usersEdit} />
             </Cards>
@@ -146,13 +146,13 @@ function Settings({
         )}
         {settingsRead && (
           <TabsContent value="scanner" keepMounted className={group}>
-            <TabHead plain title={labels.scanner}>Databases that Docker images are scanned against, downloaded daily</TabHead>
+            <TabHead plain>Databases that Docker images are scanned against, downloaded daily</TabHead>
             <Cards>{scanner.data && <ScannerSection initial={scanner.data} canEdit={canEdit} />}</Cards>
           </TabsContent>
         )}
         {settingsRead && (
           <TabsContent value="notifications" keepMounted className={group}>
-            <TabHead plain title={labels.notifications}>Channels and the mail server for e-mail</TabHead>
+            <TabHead plain>Channels and the mail server for e-mail</TabHead>
             <Cards>
               <ChannelsSection canEdit={canEdit} />
               {smtp.data && <SmtpSection initial={smtp.data} canEdit={canEdit} />}
@@ -161,7 +161,7 @@ function Settings({
         )}
         {settingsRead && (
           <TabsContent value="signing-keys" className={group}>
-            <TabHead plain title={labels["signing-keys"]}>Keys that sign Alpine and Debian package indexes</TabHead>
+            <TabHead plain>Keys that sign Alpine and Debian package indexes</TabHead>
             <Cards>
               <SigningKeysSection canEdit={canEdit} />
             </Cards>

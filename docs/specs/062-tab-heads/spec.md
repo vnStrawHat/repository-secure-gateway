@@ -19,7 +19,7 @@ Non-goals: moving a tab's buttons or toolbar; changing what a tab holds.
 | 1 | `TabHead` (in `panel.tsx`) is the first thing under a tab strip: the title at 16px and one muted line, on the page's 16px edge, ruled below. The frame or panel that follows has no top rule of its own | One part, the look of a settings group's title |
 | 2 | The title is the tab's label; the line states what is already true of the tab (its lists, its dialogs, the page's description), in sentence case without a closing period | No new claims |
 | 3 | The screen that holds the tabs places the heads, not the tab's own component | A tab cannot be added without one being seen to be missing |
-| 4 | Settings has the head too, plain (no padding or rule) at the top of its centred column; its lines and cards are set by [063](../063-settings-cards/spec.md) | The column has its own padding |
+| 4 | Settings has the head too, plain (no padding or rule) at the top of its centred column and without the title: the line alone. Its lines and cards are set by [063](../063-settings-cards/spec.md) | The column has its own padding |
 | 8 | In a repository's sheet the head is on the ground of the cells under it (`--panel`), not on the sheet's surface | The head belongs to the content, not to the sheet's frame |
 | 6 | A head that repeats what a tab's first cell said replaces it: the Members cell loses its title and paragraph, the repository Settings cell its title | |
 | 5 | Access, Exceptions and Tasks have no head: under the strip the toolbar and the list start at once, the strip's lower rule being the one above them | The page's title and the strip already say where one is, and a list wants the height; the owner's choice |

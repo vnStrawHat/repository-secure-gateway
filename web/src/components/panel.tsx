@@ -29,12 +29,13 @@ export const tabBody = "flex min-h-0 flex-col";
 /**
  * The start of a tab's content (spec 062): the tab's title and one line about
  * it, on the page's 16px edge and ruled below. `plain`: at the top of a padded
- * column (Settings), without padding or rule.
+ * column (Settings), without padding or rule, and there without a title: the
+ * line alone.
  */
-export function TabHead({ title, plain, children }: { title: ReactNode; plain?: boolean; children: ReactNode }) {
+export function TabHead({ title, plain, children }: { title?: ReactNode; plain?: boolean; children: ReactNode }) {
   return (
     <div data-slot="tab-head" className={cn("shrink-0", !plain && "border-b px-4 py-3")}>
-      <h2 className="text-base font-medium">{title}</h2>
+      {title && <h2 className="text-base font-medium">{title}</h2>}
       <p className="text-sm text-muted-foreground">{children}</p>
     </div>
   );
