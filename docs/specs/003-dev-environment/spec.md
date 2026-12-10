@@ -41,7 +41,7 @@ scripts/
   dev.sh / .cmd               run any command with the project env:  scripts\dev.cmd go test ./...
   dev-services.sh / .cmd      up | wait | down | status | reset  (Postgres, SeaweedFS, LDAP, IdP as containers)
   image.sh / .cmd             container image via wslc build (spec 029): [tag] [version], default rsg:dev and dev
-  release.sh / .cmd           check, test and build a release into .cache/release/<version>/ (spec 072)
+  release.sh / .cmd           check, test, build and scan a release into .cache/release/<version>/ (spec 072)
   bump.sh / .cmd              patch | minor | major: the next version into the chart and the changelog (spec 072)
   perf.sh / .cmd              performance scenarios (spec 033): -run P3, -perf.scale=0.25, -perf.soak=10m; report in .tmp/perf/
   e2e.sh / .cmd               use-case tests with real clients (spec 032): -run X, -short, -v

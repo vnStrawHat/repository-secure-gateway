@@ -21,25 +21,23 @@ Non-goals: a multi-arch image; the version in the web UI; the use-case tests ([0
 | 3 | `scripts/image.sh [tag] [version]` builds the image with that version; the image has the labels `org.opencontainers.image.title` and `.version` | The image says what it is without being run |
 | 4 | The chart's `version` and `appVersion` are the release's version, and `image.tag` is empty by default: the Deployment then takes `appVersion` | A packaged chart installs the image of its own release |
 | 5 | `scripts/bump.sh patch\|minor\|major [-n]` raises the last release's version by that part, writes it into the chart and gives `docs/CHANGELOG.md` its section, dated today. A section already written by hand is kept and only dated; otherwise the section is made from the commit subjects since the last release: breaking changes, `feat` as "Added", `fix` as "Fixed", `perf` as "Faster". `RELEASE_NOTES`, when set, is a summary put right under the section's heading, above what was written by hand or made from the commits. It refuses a version below the chart's, so the first release is `minor`: 0.1.0. `-n` prints the version and changes nothing | Who releases chooses the size of the step; the commits ([003](../003-dev-environment/spec.md), "Commit messages") say what it holds |
-| 6 | `scripts/release.sh <version>` builds a release into `.cache/release/<version>/` and neither tags nor publishes. Its steps are below | One build path, run by hand or by the workflow |
+| 6 | `scripts/release.sh <version> [stage ...]` builds a release into `.cache/release/<version>/` and neither tags nor publishes. Its stages are `check`, `test`, `build` and `scan`, below; without one named it runs all four, in that order | One build path, run by hand or by the workflow, whose steps are the stages: a run shows which one failed |
 | 7 | The scripts run on a runner as on the dev machine: containers through `$RSG_CONTAINER` (`wslc` where there is one, `docker` otherwise), images from `$RSG_REGISTRY` or, without it, their public registries; `scripts/dev-services.sh wait` returns when Postgres, S3 and the IdP answer | The workflows only call scripts that can be run here |
-| 8 | `.github/workflows/release.yml`, started by hand on `main` with the part to raise and, optionally, a summary for the release notes: bump and commit (`chore(release): <version>`) on the runner, start the dev services, `scripts/release.sh`, then push the commit and the tag together, create the GitHub release with the artifacts, its notes being `RELEASE_NOTES.md`, and last push the image to `ghcr.io/<owner>/rsg:<version>` and the chart to `oci://ghcr.io/<owner>/charts`. One release at a time (`concurrency`) | A failed test or build leaves `main` and the tags as they were |
+| 8 | `.github/workflows/release.yml`, started by hand on `main` with the part to raise and, optionally, a summary for the release notes: bump and commit (`chore(release): <version>`) on the runner, then the stages of `scripts/release.sh`, a step each, the dev services started before `test`, then push the commit and the tag together, create the GitHub release with the artifacts, its notes being `RELEASE_NOTES.md`, and last push the image to `ghcr.io/<owner>/rsg:<version>` and the chart to `oci://ghcr.io/<owner>/charts`. One release at a time (`concurrency`) | A failed test or build leaves `main` and the tags as they were |
 | 9 | `.github/workflows/ci.yml`, on every pull request and push to `main`: the commit subjects of the pull request, the web UI's typecheck, tests and build, the Go suite against the dev services. The suite runs verbose and the run's summary lists the tests that were skipped, by package | The rule and the suite hold before a merge; a suite that passes by skipping has checked nothing |
 | 10 | `docs/CHANGELOG.md` has one section per version, newest first, headed `## <version> - <date>`. It is the one document that keeps history | A reader of a release needs what changed; the specs state only the present |
 | 11 | `docs/INSTALL.md` is the operator's guide: requirements, the three ways to run, first sign-in, upgrade and backup. It links nothing, so it reads the same beside the artifacts | The specs are written for contributors |
 | 12 | The licence is Apache 2.0, the owner's choice: `LICENSE` and `NOTICE` at the root, the image's label `org.opencontainers.image.licenses`. `docs/SECURITY.md` says how to report a vulnerability in private, through the repository's Security tab | A public repository without a licence grants nothing; a security product needs a private way in |
 
-`scripts/release.sh <version>`:
+`scripts/release.sh <version> [stage ...]`:
 
-| Step | What |
+| Stage | What |
 |---|---|
-| Refuses | A version that is not `X.Y.Z[-pre]`; a branch other than `main`; a tree that is not clean; a `Chart.yaml` whose `version` or `appVersion` differs; a changelog without the version's section; no `helm` in `.cache/bin` or on `PATH` |
-| Checks | `scripts/check-leaks.sh`, where the gitignored pattern file exists |
-| Tests | `scripts/test.sh -count=1 -timeout 30m` (needs the dev services; `RELEASE_SKIP_TESTS=1` skips it); the UI's typecheck and tests |
-| Builds | The web UI; the image `rsg:<version>`; binaries for linux/amd64, linux/arm64 and windows/amd64 (`CGO_ENABLED=0`, `-trimpath`, stripped) |
-| Packs | The image as a tar, the chart (`helm package`), `rsg.example.yaml`, `INSTALL.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md`: the version's section of the changelog (an empty one fails the release) |
-| Scans | Every artifact, the image's layers and config included, for the paths of the project and of the home directory and for the patterns under the pattern file's heading `# confidential`; a match fails the release. On a GitHub runner the home directory is left out: it is every runner's, and a binary built on one, like the bundled scanner, carries it. The file's other patterns are for the text of tracked files: a binary's symbols match them by chance |
-| Ends | `SHA256SUMS` over the artifacts |
+| Any | Refuses a version that is not `X.Y.Z[-pre]`, a stage it does not know, and a machine with no `helm` in `.cache/bin` or on `PATH` |
+| `check` | Refuses a branch other than `main`; a tree that is not clean; a `Chart.yaml` whose `version` or `appVersion` differs; a changelog without the version's section. Runs `scripts/check-leaks.sh`, where the gitignored pattern file exists |
+| `test` | `scripts/test.sh -count=1 -timeout 30m` (needs the dev services); the UI's typecheck and tests |
+| `build` | Builds the web UI, the image `rsg:<version>` and binaries for linux/amd64, linux/arm64 and windows/amd64 (`CGO_ENABLED=0`, `-trimpath`, stripped). Packs the image as a tar, the chart (`helm package`), `rsg.example.yaml`, `INSTALL.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md`: the version's section of the changelog (an empty one fails the release) |
+| `scan` | Refuses when nothing is built. Scans every artifact, the image's layers and config included, for the paths of the project and of the home directory and for the patterns under the pattern file's heading `# confidential`; a match fails the release. On a GitHub runner the home directory is left out: it is every runner's, and a binary built on one, like the bundled scanner, carries it. The file's other patterns are for the text of tracked files: a binary's symbols match them by chance. Ends with `SHA256SUMS` over the artifacts |
 
 Artifacts of version `V`:
 
@@ -85,9 +83,11 @@ Files:
 - `go build ./cmd/rsg && rsg -version` prints `rsg dev (<commit>)`; a build by `scripts/release.sh 0.1.0` prints `rsg 0.1.0 (<commit>)`.
 - `helm template` renders `image: "rsg:0.1.0"`, and `rsg:dev` with `--set image.tag=dev`.
 - `scripts/bump.sh`, in a clone with made-up tags: without a tag `minor -n` prints 0.1.0 and `patch` is refused; `minor` leaves the chart and the hand-written section as they are; after `v0.1.0`, `patch` gives 0.1.1 and a section made from the commits; with `RELEASE_NOTES` the summary is the section's first paragraph in both.
-- `scripts/release.sh 0.1.0` on a clean `main` ends with the artifacts, `RELEASE_NOTES.md` among them, and `SHA256SUMS`; with a changed file in the tree it refuses.
+- `scripts/release.sh 0.1.0` on a clean `main` ends with the artifacts, `RELEASE_NOTES.md` among them, and `SHA256SUMS`, which `sha256sum -c` accepts; with a changed file in the tree it refuses.
+- Stages run alone: `check` passes on a clean `main` and refuses on a branch; `test build scan` ends with the artifacts; an unknown stage is refused, and `scan` of a version that is not built.
+- `scan` with the home directory of a runner: it passes with `GITHUB_ACTIONS` set and fails on the scanner's layer without it.
 - `scripts/dev-services.sh wait` prints `dev services: ready`.
-- The workflows parse as YAML, and each `run:` line is a script run here. CI runs on GitHub on a push to `main` and passes: the UI's checks, the dev services on `docker` with public images, and the Go suite (37 packages, 4 minutes in all). It skips four tests, the manual checks against real data, which need a setup of their own: `TestLiveUpstream` (`RSG_LIVE_UPSTREAM_URL`), `TestRealLoad` (`OSV_REAL`), `TestRealOS` and `TestRealUbuntuRedHat` (`OS_REAL`); the tests against Postgres, S3, LDAP and the IdP all run. The Release workflow ran on a runner as far as the build: the version step, the suite, the image, the binaries and the chart package.
+- The workflows parse as YAML, and each `run:` line is a script run here. CI runs on GitHub on a push to `main` and passes: the UI's checks, the dev services on `docker` with public images, and the Go suite (37 packages, 4 minutes in all). It skips four tests, the manual checks against real data, which need a setup of their own: `TestLiveUpstream` (`RSG_LIVE_UPSTREAM_URL`), `TestRealLoad` (`OSV_REAL`), `TestRealOS` and `TestRealUbuntuRedHat` (`OS_REAL`); the tests against Postgres, S3, LDAP and the IdP all run. The Release workflow ran on a runner as far as the build, when `scripts/release.sh` was one step: the version step, the suite, the image, the binaries and the chart package.
 - `scripts/e2e.sh` passes.
 - The image `rsg:0.1.0` against an empty database: `/readyz` 200, the admin signs in, the log's first line names 0.1.0.
 - The forbidden patterns over `git log --all -p`: no match.
@@ -95,7 +95,7 @@ Files:
 ## Handoff
 
 - Open: the third-party notices, and the owner's part (Tasks).
-- The checks ran on Windows with `wslc`, and CI on GitHub. The Release workflow ran there as far as the build, with `minor`; its last steps are untried: the scan of the artifacts without the runner's home, the push of the commit and the tag, the release itself, the image and the chart on ghcr.io.
+- The checks ran on Windows with `wslc`, and CI on GitHub. The Release workflow ran there as far as the build, with `minor`, when `scripts/release.sh` was one step. Untried on a runner: the four stages as steps, the scan of the artifacts without the runner's home, the push of the commit and the tag, the release itself, the image and the chart on ghcr.io.
 - `scripts/release.sh 0.1.0` built the artifacts here from `main`; the release itself is built again by the workflow, from the release commit.
 - `scripts/e2e.sh -v`: 21 tests pass. Skipped, for lack of their setup: the database outage of O4 (`E2E_PG_CONTAINER`) and a real image scan of D6 (`E2E_TRIVY` and a scanner database).
 - `TestLease` (054) failed once in a full run, where every package shares the test database; its renewals now have twice the room.

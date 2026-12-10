@@ -1,8 +1,9 @@
 # A release, started by hand from the Actions tab on main (spec 072): choose
 # which part of the version to raise and, if you like, write a summary for the
-# release notes. The job sets the version and the changelog, tests and
-# builds, and only then pushes the release commit and its tag, creates the
-# GitHub release with the artifacts, and publishes the image and the chart.
+# release notes. The job sets the version and the changelog, checks, tests,
+# builds and scans, and only then pushes the release commit and its tag,
+# creates the GitHub release with the artifacts, and publishes the image and
+# the chart.
 # A failed test or build leaves main and the tags as they were.
 name: Release
 
@@ -64,13 +65,23 @@ jobs:
           git add -A
           git diff --cached --quiet || git commit -q -m "chore(release): $version"
 
+      # scripts/release.sh, one stage a step: the run shows which one failed.
+      - name: Check
+        run: bash scripts/release.sh "$VERSION" check
+
       - name: Dev services
         run: |
           bash scripts/dev-services.sh up
           bash scripts/dev-services.sh wait
 
-      - name: Check, test and build
-        run: bash scripts/release.sh "$VERSION"
+      - name: Test
+        run: bash scripts/release.sh "$VERSION" test
+
+      - name: Build
+        run: bash scripts/release.sh "$VERSION" build
+
+      - name: Scan the artifacts
+        run: bash scripts/release.sh "$VERSION" scan
 
       - name: Push the release commit and the tag
         run: |
