@@ -28,6 +28,14 @@ It is one static binary with its web UI inside, and PostgreSQL is the only servi
 
 ### Supply chain security
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/supply-chain-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/supply-chain-light.svg">
+    <img src="docs/assets/supply-chain-light.svg" alt="A registry's index lists three versions of a package. An advisory names the newest as malicious: the gateway takes it out of the index the build reads, so the build installs the newest version that is allowed. A direct download of the blocked version answers 403." width="720">
+  </picture>
+</p>
+
 | You need to | What RSG does |
 |---|---|
 | **Keep a malicious package out of every build** | <ul><li>A version with a malicious-package advisory is always blocked, in every repository that holds it, through groups too.</li><li>A whitelist cannot let it through.</li><li>Only an explicit exception can.</li></ul> |
@@ -47,6 +55,14 @@ A decision is made in a fixed order: a malicious version is blocked, unless an e
 
 ### Access control
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/access-control-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/access-control-light.svg">
+    <img src="docs/assets/access-control-light.svg" alt="A user holds a role, the role grants a privilege, and the privilege is limited to a content scope. A request for a path inside the scope passes each of them and is served; a request for a path outside the scope is stopped there and answers 403." width="720">
+  </picture>
+</p>
+
 | You need to | What RSG does |
 |---|---|
 | **Decide who may read and who may publish** | <ul><li>Users, nested roles and privileges per repository, format and action.</li></ul> |
@@ -56,6 +72,14 @@ A decision is made in a fixed order: a malicious version is blocked, unless an e
 | **Publish something openly** | <ul><li>Anonymous read is a switch per repository.</li></ul> |
 
 ### Repositories
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/repositories-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/repositories-light.svg">
+    <img src="docs/assets/repositories-light.svg" alt="A build asks one address, a group repository, which answers from its members in order. Your own package is found in the hosted member. A public package is not there, so the proxy member fetches it from the public registry, keeps it and serves it." width="720">
+  </picture>
+</p>
 
 | You need to | What RSG does |
 |---|---|

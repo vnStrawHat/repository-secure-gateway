@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1164 380" width="1164" height="380" role="img" aria-labelledby="t">
+  <title id="t">A user holds a role, the role grants a privilege, and the privilege is limited to a content scope: a request for a path inside the scope is served, one outside it answers 403</title>
+  <style>
+    /* The colours. The dark file differs from the light one in this rule only. */
+    svg { --ink: #dce0e5; --pencil: #74ade899; --accent: #2f86d6; --label: #a3adba; --stop: #f97066; }
+
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; font-size: 20px; fill: var(--label); }
+    .h { font-size: 22px; font-weight: 600; fill: var(--ink); }
+    .m { font-family: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace; }
+    .i { fill: var(--ink); }
+    .s { fill: var(--stop); }
+    .big { font-size: 26px; font-weight: 700; }
+    .pencil { fill: none; stroke: var(--pencil); stroke-width: 1.4; stroke-linecap: round; }
+    .ink { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .stop { stroke: var(--stop); }
+
+    /* One loop of 12 s for every animation, so they stay in step. A keyframe at
+       N% is at N x 0.12 s. Without animation the drawing is the finished one. */
+    .a { animation: 12s infinite both; }
+    #request-1 { animation-name: request-1; }
+    #request-2 { animation-name: request-2; }
+    .t03 { animation-name: t03; } .t33 { animation-name: t33; } .t49 { animation-name: t49; }
+    .t58 { animation-name: t58; } .t88 { animation-name: t88; } .t93 { animation-name: t93; }
+
+    /* The request inside the scope: user, role, privilege, scope, then the file. */
+    @keyframes request-1 {
+      0%, 2.5% { opacity: 0; transform: translate(-860px, 0); }
+      5% { opacity: 1; transform: translate(-860px, 0); animation-timing-function: ease-in-out; }
+      10.83%, 12.5% { transform: translate(-660px, 0); animation-timing-function: ease-in-out; }
+      18.33%, 20% { transform: translate(-480px, 0); animation-timing-function: ease-in-out; }
+      26.67%, 31.67% { transform: translate(-242px, 0); animation-timing-function: ease-in-out; }
+      40%, 93.33% { opacity: 1; transform: translate(0, 0); }
+      98.33%, 100% { opacity: 0; transform: translate(0, 0); }
+    }
+    /* The request outside it: the same way, and it stays at the scope. */
+    @keyframes request-2 {
+      0%, 48.33% { opacity: 0; transform: translate(-618px, 0); }
+      50.83% { opacity: 1; transform: translate(-618px, 0); animation-timing-function: ease-in-out; }
+      56.67%, 58.33% { transform: translate(-418px, 0); animation-timing-function: ease-in-out; }
+      64.17%, 65.83% { transform: translate(-238px, 0); animation-timing-function: ease-in-out; }
+      72.5%, 93.33% { opacity: 1; transform: translate(0, 0); }
+      98.33%, 100% { opacity: 0; transform: translate(0, 0); }
+    }
+    /* A mark or a line of text that appears at a time and stays to the end of the loop. */
+    @keyframes t03 { 0%, 2.5% { opacity: 0; } 4.2%, 93.33% { opacity: 1; } 98.33%, 100% { opacity: 0; } }
+    @keyframes t33 { 0%, 27.5% { opacity: 0; } 29.2%, 93.33% { opacity: 1; } 98.33%, 100% { opacity: 0; } }
+    @keyframes t49 { 0%, 40.83% { opacity: 0; } 42.5%, 93.33% { opacity: 1; } 98.33%, 100% { opacity: 0; } }
+    @keyframes t58 { 0%, 48.33% { opacity: 0; } 50%, 93.33% { opacity: 1; } 98.33%, 100% { opacity: 0; } }
+    @keyframes t88 { 0%, 73.33% { opacity: 0; } 75%, 93.33% { opacity: 1; } 98.33%, 100% { opacity: 0; } }
+    @keyframes t93 { 0%, 77.5% { opacity: 0; } 79.2%, 93.33% { opacity: 1; } 98.33%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .a { animation: none; } }
+  </style>
+
+  <!-- Pencil: what a request passes on its way, left open where a request is written, and the two requests' paths. -->
+  <g class="pencil">
+    <path d="M60 126V172M60 204V272M60 304V352M260 126V172M260 204V272M260 304V352M440 126V352M700 126V352"/>
+    <path d="M60 220H930M920 214l10 6-10 6" stroke-dasharray="12 4 2 4"/>
+    <path d="M60 320H700" stroke-dasharray="12 4 2 4"/>
+  </g>
+
+  <!-- Ink: the rule under the heads. -->
+  <path class="ink" d="M40 126H1134"/>
+
+  <text x="40" y="84" class="h">User</text>
+  <text x="165" y="84" text-anchor="middle">holds</text>
+  <text x="240" y="84" class="h">Role</text>
+  <text x="354" y="84" text-anchor="middle">grants</text>
+  <text x="420" y="84" class="h">Privilege</text>
+  <text x="576" y="84" text-anchor="middle">limited to</text>
+  <text x="640" y="84" class="h">Content scope</text>
+  <text x="1134" y="84" text-anchor="end" class="h">Repository</text>
+  <text x="40" y="112" class="m i">alice</text>
+  <text x="240" y="112" class="m i">team-a</text>
+  <text x="420" y="112" class="m i">read, add</text>
+  <text x="640" y="112" class="m i">/com/team-a/**</text>
+  <text x="1134" y="112" text-anchor="end" class="m i">releases</text>
+
+  <!-- A request for a path inside the scope. -->
+  <text x="40" y="196" class="m i a t03">GET /com/team-a/app-1.0.jar</text>
+  <circle id="request-1" class="a" cx="920" cy="220" r="8" fill="var(--ink)"/>
+  <path class="ink a t33" stroke-width="3.5" d="M712 196l7 7 13-15"/>
+  <g class="a t49">
+    <text x="1134" y="214" text-anchor="end" class="m i big">200</text>
+    <text x="1134" y="238" text-anchor="end" class="m">app-1.0.jar</text>
+  </g>
+
+  <!-- A request for a path outside it. -->
+  <text x="40" y="296" class="m i a t58">GET /com/team-b/lib-2.0.jar</text>
+  <circle id="request-2" class="a" cx="678" cy="320" r="8" fill="var(--ink)"/>
+  <g class="a t88">
+    <path class="ink stop" stroke-width="6" d="M700 294V346"/>
+    <path class="ink stop" stroke-width="3.5" d="M692 268l16 16M708 268l-16 16"/>
+  </g>
+  <g class="a t93">
+    <text x="1134" y="314" text-anchor="end" class="m s big">403</text>
+    <text x="1134" y="338" text-anchor="end">outside the scope</text>
+  </g>
+</svg>

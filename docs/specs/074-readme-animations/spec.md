@@ -16,7 +16,7 @@ Non-goals: recordings of the web UI (heavy, small type, redone with every change
 
 | # | Decision | Why |
 |---|---|---|
-| 1 | Four drawings: how the gateway works, under the README's introduction, and one beside each group of use cases (supply chain security, access control, repositories). The first is made and published before the other three | Whether a drawing moves inside a README is known only on GitHub; the look is settled once, on one drawing |
+| 1 | Four drawings: how the gateway works, under the README's introduction, and one under the heading of each group of use cases (supply chain security, access control, repositories), each of one mechanism of its group, where order matters | A table says what; a sequence is seen faster than it is read |
 | 2 | A drawing is the logo's construction drawing: pencil guide lines, inked shapes, the accent on a package's top face. A refusal has a fourth colour and is always said by a mark or a number as well (a cross, `403`) | One hand for the logo and the drawings; colour alone says nothing to some readers |
 | 3 | A drawing is an SVG animated by CSS: no script, no file of its own to load. Text is in the reader's sans-serif or monospace font, at 20 units or more, and no box is fitted to a label | An image in a README runs no script and loads nothing; a font's width differs between machines |
 | 4 | Every animation of a file has the same length, the loop, and the class `a`; a keyframe at N% is at N hundredths of the loop. Without animation (`prefers-reduced-motion`, a viewer that plays none) the file is the finished drawing: everything it shows at the end of a loop | Animations of different lengths drift apart; a still must be a whole picture |
@@ -48,23 +48,66 @@ From left to right: where packages come from, the gateway with its storage and i
 | 13.8 s | The audit log gets "blocked omega 3.0" |
 | 17.2 s | Everything that appeared fades; the loop starts again |
 
-Files: `docs/assets/how-it-works-light.svg`, `how-it-works-dark.svg`; `README.md`.
+### Supply chain security (`supply-chain`, 1164 by 440, a loop of 13 s)
+
+The README's row "Let builds keep working when a version is blocked". At the left the registry's index with three versions; the gateway with its check and the advisory "omega 3.2 malicious"; at the right the index the build reads.
+
+| At | What |
+|---|---|
+| 0.4 s | The three versions leave the registry's index for the check |
+| 2.6 s | `omega 3.2` is struck through and stays; a cross on the check |
+| 2.9, 3.2 s | A tick for `omega 3.1`, then for `omega 3.0` |
+| 3.5 to 5.0 s | The two go on into the index the build reads, whose first line stays empty |
+| 5.4 s | A pointer at `omega 3.1` |
+| 6.2 s | `200`, "your build installs omega 3.1" |
+| 7.6 s | `403`, "a direct download of omega 3.2" |
+| 12.2 s | Everything that appeared fades |
+
+### Access control (`access-control`, 1164 by 380, a loop of 12 s)
+
+The README's row "Give a team only its part of a repository". A head: user `alice` holds role `team-a`, which grants the privilege `read, add` (two of a repository privilege's actions), limited to the content scope `/com/team-a/**`, on the repository `releases`. Under each a pencil line that a request crosses in turn.
+
+| At | What |
+|---|---|
+| 0.3 s | "GET /com/team-a/app-1.0.jar"; a dot leaves the user, stops at the role and at the privilege |
+| 3.3 s | At the scope: a tick; the dot goes on to the repository |
+| 4.9 s | `200`, `app-1.0.jar` |
+| 5.8 s | "GET /com/team-b/lib-2.0.jar"; a second dot, the same way |
+| 8.8 s | At the scope: a cross and a bar; the dot stays |
+| 9.3 s | `403`, "outside the scope" |
+| 11.2 s | Everything that appeared fades |
+
+### Repositories (`repositories`, 1164 by 410, a loop of 13 s)
+
+The README's row "Host your own, cache the public ones, serve both at one address". The build at the left; the group with its two members in order, "1 · Hosted" holding `acme-app 2.1` and "2 · Proxy" with an empty cache; the public registry at the right. A request is a dot and is not part of the finished drawing.
+
+| At | What |
+|---|---|
+| 0.3 s | `acme-app 2.1` is asked for; a dot goes to the hosted member |
+| 1.9 s | A tick over the hosted member; at 2.5 s `200` |
+| 3.4 s | `alpha 1.4` is asked for; a dot goes to the hosted member |
+| 5.0 s | "not here"; the dot goes down to the proxy member, then out to the registry |
+| 7.3 to 9.0 s | The package comes back into the proxy member's cache, and is named there |
+| 9.7 s | `200` |
+| 12.2 s | Everything that appeared fades |
+
+Files: `docs/assets/how-it-works-light.svg`, `supply-chain-light.svg`, `access-control-light.svg`, `repositories-light.svg` and the `-dark` file of each; `README.md`.
 
 ## Tasks
 
 - [x] Spec
 - [x] How the gateway works, in two inks; in the README
-- [ ] Seen on GitHub: it moves, and it follows the theme
-- [ ] Supply chain security
-- [ ] Access control
-- [ ] Repositories
+- [x] Supply chain security
+- [x] Access control
+- [x] Repositories
+- [ ] Seen on GitHub: they move, and they follow the theme
 
 ## Verification
 
-- Stills of both files at 720 wide, on white and on `#0d1117`, without animation and at 2.2, 3.6 and 11.4 s: nothing overlaps at rest, every label reads, and each still shows what the table says for its time.
+- Stills of the eight files at 720 wide, on white and on `#0d1117`, without animation and at four to six times of each loop: nothing overlaps at rest, every label reads, and each still shows what its table says for its time.
 - The files hold none of the forbidden patterns.
 
 ## Handoff
 
-- The first drawing is made and is in the README. Not seen yet: the file moving on GitHub, where the proof is; a narrow screen, where 720 becomes the screen's width and the type is small.
-- The three others are not started. Each is one mechanism of its group, about 12 s.
+- The four drawings are made and are in the README. Not seen yet: the files moving on GitHub, where the proof is.
+- On a narrow screen 720 becomes the screen's width and the type is small: at 360 the shapes read, the words hardly.
