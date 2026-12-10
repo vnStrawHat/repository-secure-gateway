@@ -113,5 +113,5 @@ Files: `docs/assets/how-it-works-light.svg`, `supply-chain-light.svg`, `access-c
 
 ## Handoff
 
-- Done. The four drawings are in the README and move on GitHub, in both inks. The repositories drawing was redrawn after that, to show a request answered from the cache: its stills were looked at, the new file not yet on GitHub. Not seen: GitHub's own mobile app; a reader who asked for reduced motion (the rule is in each file; stills without animation were looked at).
+- Done. The four drawings are in the README and move on GitHub, in both inks. The repositories drawing was redrawn after that, to show a request answered from the cache, and seen again on GitHub in the dark ink: two screenshots seven seconds apart differ. Not seen: GitHub's own mobile app; a reader who asked for reduced motion (the rule is in each file; stills without animation were looked at).
 - On a narrow screen 720 becomes the screen's width and the type is small: at 360 the shapes read, the words hardly.
