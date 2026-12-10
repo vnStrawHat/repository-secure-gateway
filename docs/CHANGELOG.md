@@ -2,6 +2,14 @@
 
 One section per release, newest first. Versions follow [Semantic Versioning](https://semver.org/); what a release holds and how it is built: [072](specs/072-release/spec.md).
 
+## 0.1.1 - 2026-12-10
+
+### Added
+
+- start a settings tab with its line, without the title (web)
+- drop the tab heads of access, exceptions and tasks (web)
+- ship the licences with the image and the release (release)
+
 ## 0.1.0 - 2026-12-10
 
 The first release: a repository manager that checks what it serves. Clients fetch and publish packages through it; before a file leaves, the gateway decides from advisories it holds whether that version may be served.
