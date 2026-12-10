@@ -51,10 +51,16 @@ cp rsg.example.yaml docs/INSTALL.md docs/CHANGELOG.md "$out/"
 # "# confidential" of the pattern file. Its other patterns are for the text of
 # tracked files: a binary's symbols match them by chance.
 esc() { printf '%s' "$1" | sed 's/[][\\.*^$()+?{|]/\\&/g'; }
-regex="$(esc "$PWD")|$(esc "$HOME")"
-if command -v cygpath >/dev/null 2>&1; then
-  for d in "$PWD" "$HOME"; do regex="$regex|$(esc "$(cygpath -m "$d")")|$(esc "$(cygpath -w "$d")")"; done
-fi
+# A runner's home is every runner's: a binary built on one, like the bundled
+# scanner, carries it, so there the project's path alone is looked for.
+dirs=("$PWD")
+[ -n "${GITHUB_ACTIONS:-}" ] || dirs+=("$HOME")
+regex=""
+for d in "${dirs[@]}"; do
+  regex="$regex|$(esc "$d")"
+  if command -v cygpath >/dev/null 2>&1; then regex="$regex|$(esc "$(cygpath -m "$d")")|$(esc "$(cygpath -w "$d")")"; fi
+done
+regex="${regex#|}"
 if [ -f "$patterns" ]; then
   conf="$(awk '/^# *confidential/{on=1; next} /^#/{on=0} on && NF' "$patterns" | paste -sd'|')"
   [ -n "$conf" ] || die "$patterns has no pattern under a \"# confidential\" heading"

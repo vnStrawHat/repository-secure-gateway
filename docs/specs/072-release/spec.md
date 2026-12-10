@@ -38,7 +38,7 @@ Non-goals: a multi-arch image; the version in the web UI; the use-case tests ([0
 | Tests | `scripts/test.sh -count=1 -timeout 30m` (needs the dev services; `RELEASE_SKIP_TESTS=1` skips it); the UI's typecheck and tests |
 | Builds | The web UI; the image `rsg:<version>`; binaries for linux/amd64, linux/arm64 and windows/amd64 (`CGO_ENABLED=0`, `-trimpath`, stripped) |
 | Packs | The image as a tar, the chart (`helm package`), `rsg.example.yaml`, `INSTALL.md`, `CHANGELOG.md`, and `RELEASE_NOTES.md`: the version's section of the changelog (an empty one fails the release) |
-| Scans | Every artifact, the image's layers and config included, for the paths of the project and of the home directory and for the patterns under the pattern file's heading `# confidential`; a match fails the release. The file's other patterns are for the text of tracked files: a binary's symbols match them by chance |
+| Scans | Every artifact, the image's layers and config included, for the paths of the project and of the home directory and for the patterns under the pattern file's heading `# confidential`; a match fails the release. On a GitHub runner the home directory is left out: it is every runner's, and a binary built on one, like the bundled scanner, carries it. The file's other patterns are for the text of tracked files: a binary's symbols match them by chance |
 | Ends | `SHA256SUMS` over the artifacts |
 
 Artifacts of version `V`:
@@ -87,7 +87,7 @@ Files:
 - `scripts/bump.sh`, in a clone with made-up tags: without a tag `minor -n` prints 0.1.0 and `patch` is refused; `minor` leaves the chart and the hand-written section as they are; after `v0.1.0`, `patch` gives 0.1.1 and a section made from the commits; with `RELEASE_NOTES` the summary is the section's first paragraph in both.
 - `scripts/release.sh 0.1.0` on a clean `main` ends with the artifacts, `RELEASE_NOTES.md` among them, and `SHA256SUMS`; with a changed file in the tree it refuses.
 - `scripts/dev-services.sh wait` prints `dev services: ready`.
-- The workflows parse as YAML, and each `run:` line is a script run here. CI runs on GitHub on a push to `main` and passes: the UI's checks, the dev services on `docker` with public images, and the Go suite (37 packages, 4 minutes in all). It skips four tests, the manual checks against real data, which need a setup of their own: `TestLiveUpstream` (`RSG_LIVE_UPSTREAM_URL`), `TestRealLoad` (`OSV_REAL`), `TestRealOS` and `TestRealUbuntuRedHat` (`OS_REAL`); the tests against Postgres, S3, LDAP and the IdP all run. The Release workflow has not run.
+- The workflows parse as YAML, and each `run:` line is a script run here. CI runs on GitHub on a push to `main` and passes: the UI's checks, the dev services on `docker` with public images, and the Go suite (37 packages, 4 minutes in all). It skips four tests, the manual checks against real data, which need a setup of their own: `TestLiveUpstream` (`RSG_LIVE_UPSTREAM_URL`), `TestRealLoad` (`OSV_REAL`), `TestRealOS` and `TestRealUbuntuRedHat` (`OS_REAL`); the tests against Postgres, S3, LDAP and the IdP all run. The Release workflow ran on a runner as far as the build: the version step, the suite, the image, the binaries and the chart package.
 - `scripts/e2e.sh` passes.
 - The image `rsg:0.1.0` against an empty database: `/readyz` 200, the admin signs in, the log's first line names 0.1.0.
 - The forbidden patterns over `git log --all -p`: no match.
@@ -95,7 +95,7 @@ Files:
 ## Handoff
 
 - Open: the third-party notices, and the owner's part (Tasks).
-- The checks ran on Windows with `wslc`, and CI on GitHub. The Release workflow has not run: `scripts/bump.sh` and `scripts/release.sh` on a runner (the image build and `image save` on `docker`, `helm` from the runner), the pushes and the release itself are untried there.
+- The checks ran on Windows with `wslc`, and CI on GitHub. The Release workflow ran there as far as the build, with `minor`; its last steps are untried: the scan of the artifacts without the runner's home, the push of the commit and the tag, the release itself, the image and the chart on ghcr.io.
 - `scripts/release.sh 0.1.0` built the artifacts here from `main`; the release itself is built again by the workflow, from the release commit.
 - `scripts/e2e.sh -v`: 21 tests pass. Skipped, for lack of their setup: the database outage of O4 (`E2E_PG_CONTAINER`) and a real image scan of D6 (`E2E_TRIVY` and a scanner database).
 - `TestLease` (054) failed once in a full run, where every package shares the test database; its renewals now have twice the room.
