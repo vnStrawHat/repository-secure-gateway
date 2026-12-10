@@ -9,7 +9,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { DataTable, type Col } from "@/components/DataTable";
 import { ListSearch } from "@/components/ListSearch";
 import { PageHeader } from "@/components/PageHeader";
-import { Blank, figure, Fill, pageTabs, rowLink, TabHead } from "@/components/panel";
+import { Blank, figure, Fill, pageTabs, rowLink } from "@/components/panel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -106,9 +106,6 @@ function Exceptions({ canEdit }: { canEdit: boolean }) {
           <TabsTrigger value="expired">Expired</TabsTrigger>
         </TabsList>
         {/* One list for both tabs: the tab picks which exceptions are fetched. */}
-        <TabHead title={expired ? "Expired exceptions" : "Active exceptions"}>
-          {expired ? "Past their end: they no longer match" : "In force: versions that match one pass the check it names"}
-        </TabHead>
         <DataTable
           fill
           inset

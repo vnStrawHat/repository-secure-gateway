@@ -8,7 +8,7 @@ import { useSession } from "@/auth/session";
 import { DataTable, type Col } from "@/components/DataTable";
 import { ListSearch } from "@/components/ListSearch";
 import { PageHeader } from "@/components/PageHeader";
-import { Blank, figure, Fill, pageTabs, tabBody, TabHead } from "@/components/panel";
+import { Blank, figure, Fill, pageTabs, tabBody } from "@/components/panel";
 import { RowAction } from "@/components/RowActions";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -144,7 +144,6 @@ function Tasks({ canRun }: { canRun: boolean }) {
           <TabsTrigger value="jobs">Job history</TabsTrigger>
         </TabsList>
         <TabsContent value="schedules" className={tabBody}>
-          <TabHead title="Schedules">Cron expressions in server time, kept across restarts · Run now queues a job at once</TabHead>
           <DataTable
             fill
             aria-label="Tasks"
@@ -176,7 +175,6 @@ function Tasks({ canRun }: { canRun: boolean }) {
           />
         </TabsContent>
         <TabsContent value="jobs" className={tabBody}>
-          <TabHead title="Job history">The runs of every task, newest first · select a job for its times, error and log</TabHead>
           <JobsSection tasks={rows.map((t) => t.name)} tick={tick} canCancel={canRun} action={refreshButton("ml-auto")} />
         </TabsContent>
       </Tabs>

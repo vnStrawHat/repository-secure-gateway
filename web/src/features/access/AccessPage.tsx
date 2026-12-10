@@ -2,7 +2,7 @@ import { Navigate, useSearchParams } from "react-router";
 import { listPrivileges, listRoles, listScopes } from "@/api/endpoints";
 import { useSession } from "@/auth/session";
 import { PageHeader } from "@/components/PageHeader";
-import { Fill, pageTabs, tabBody, TabHead } from "@/components/panel";
+import { Fill, pageTabs, tabBody } from "@/components/panel";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useFetch } from "@/lib/useFetch";
@@ -57,14 +57,12 @@ export function AccessPage() {
         </TabsList>
         {usersRead && (
           <TabsContent value="users" className={tabBody}>
-            <TabHead title={labels.users}>Users hold roles; a user may do what the roles allow</TabHead>
             <UsersTab canEdit={can("users:edit")} roles={roles.data ?? []} onChanged={reload} />
           </TabsContent>
         )}
         {rolesRead && (
           <>
             <TabsContent value="roles" className={tabBody}>
-              <TabHead title={labels.roles}>A role grants its privileges and the privileges of its child roles</TabHead>
               <RolesTab
                 roles={roles.data ?? []}
                 privileges={privileges.data ?? []}
@@ -73,11 +71,9 @@ export function AccessPage() {
               />
             </TabsContent>
             <TabsContent value="privileges" className={tabBody}>
-              <TabHead title={labels.privileges}>Roles that hold a privilege grant it to their users</TabHead>
               <PrivilegesTab privileges={privileges.data ?? []} canEdit={can("roles:edit")} onChanged={changed} />
             </TabsContent>
             <TabsContent value="scopes" className={tabBody}>
-              <TabHead title={labels.scopes}>Privileges that name a scope are limited to its paths</TabHead>
               <ScopesTab scopes={scopes.data ?? []} canEdit={can("roles:edit")} onChanged={changed} />
             </TabsContent>
           </>
