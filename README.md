@@ -77,7 +77,7 @@ A decision is made in a fixed order: a malicious version is blocked, unless an e
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/repositories-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/repositories-light.svg">
-    <img src="docs/assets/repositories-light.svg" alt="A build asks one address, a group repository, which answers from its members in order. Your own package is found in the hosted member. A public package is not there, so the proxy member fetches it from the public registry, keeps it and serves it." width="720">
+    <img src="docs/assets/repositories-light.svg" alt="A build asks one address, a group repository, which answers from its members in order. Your own package is found in the hosted member. A public package is not there, so the proxy member fetches it from the public registry, keeps it and serves it. Asked for again while the registry does not answer, it is served from the cache." width="720">
   </picture>
 </p>
 

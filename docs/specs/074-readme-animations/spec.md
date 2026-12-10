@@ -77,9 +77,9 @@ The README's row "Give a team only its part of a repository". A head: user `alic
 | 9.3 s | `403`, "outside the scope" |
 | 11.2 s | Everything that appeared fades |
 
-### Repositories (`repositories`, 1164 by 410, a loop of 13 s)
+### Repositories (`repositories`, 1164 by 430, a loop of 17 s)
 
-The README's row "Host your own, cache the public ones, serve both at one address". The build at the left; the group with its two members in order, "1 · Hosted" holding `acme-app 2.1` and "2 · Proxy" with an empty cache; the public registry at the right. A request is a dot and is not part of the finished drawing.
+The README's rows "Host your own, cache the public ones, serve both at one address" and "Builds that survive an upstream outage". The build at the left; the group with its two members in order, "1 · Hosted" holding `acme-app 2.1` and "2 · Proxy" with an empty cache; the public registry at the right. A request is a dot and is not part of the finished drawing.
 
 | At | What |
 |---|---|
@@ -89,7 +89,10 @@ The README's row "Host your own, cache the public ones, serve both at one addres
 | 5.0 s | "not here"; the dot goes down to the proxy member, then out to the registry |
 | 7.3 to 9.0 s | The package comes back into the proxy member's cache, and is named there |
 | 9.7 s | `200` |
-| 12.2 s | Everything that appeared fades |
+| 10.4 s | A cross on the registry: "not answering" |
+| 11.0 s | `alpha 1.4` is asked for again; a dot goes to the hosted member, then down to the proxy member, and no further |
+| 13.5 s | A tick under the proxy member: "from the cache"; at 14.1 s `200` |
+| 16.2 s | Everything that appeared fades |
 
 Files: `docs/assets/how-it-works-light.svg`, `supply-chain-light.svg`, `access-control-light.svg`, `repositories-light.svg` and the `-dark` file of each; `README.md`.
 
@@ -110,5 +113,5 @@ Files: `docs/assets/how-it-works-light.svg`, `supply-chain-light.svg`, `access-c
 
 ## Handoff
 
-- Done. The four drawings are in the README and move on GitHub, in both inks. Not seen: GitHub's own mobile app; a reader who asked for reduced motion (the rule is in each file; stills without animation were looked at).
+- Done. The four drawings are in the README and move on GitHub, in both inks. The repositories drawing was redrawn after that, to show a request answered from the cache: its stills were looked at, the new file not yet on GitHub. Not seen: GitHub's own mobile app; a reader who asked for reduced motion (the rule is in each file; stills without animation were looked at).
 - On a narrow screen 720 becomes the screen's width and the type is small: at 360 the shapes read, the words hardly.

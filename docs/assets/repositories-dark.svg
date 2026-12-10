@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1164 410" width="1164" height="410" role="img" aria-labelledby="t">
-  <title id="t">A group repository answers from its members in order: your own package comes from the hosted member; a public one is not there, so the proxy member fetches it from the public registry, keeps it and serves it</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1164 430" width="1164" height="430" role="img" aria-labelledby="t">
+  <title id="t">A group repository answers from its members in order: your own package comes from the hosted member; a public one is not there, so the proxy member fetches it from the public registry and keeps it; asked again while the registry does not answer, it is served from the cache</title>
   <style>
     /* The colours. The dark file differs from the light one in this rule only. */
     svg { --ink: #dce0e5; --pencil: #74ade899; --accent: #2f86d6; --label: #a3adba; --stop: #f97066; }
@@ -8,68 +8,84 @@
     .h { font-size: 22px; font-weight: 600; fill: var(--ink); }
     .m { font-family: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', Menlo, Consolas, monospace; }
     .i { fill: var(--ink); }
+    .s { fill: var(--stop); }
     .big { font-size: 26px; font-weight: 700; }
     .pencil { fill: none; stroke: var(--pencil); stroke-width: 1.4; stroke-linecap: round; }
     .ink { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
     .top { fill: var(--accent); }
+    .stop { stroke: var(--stop); }
     /* A request is on its way only: the finished drawing has none. */
     .request { fill: var(--ink); opacity: 0; }
 
-    /* One loop of 13 s for every animation, so they stay in step. A keyframe at
-       N% is at N x 0.13 s. Without animation the drawing is the finished one. */
-    .a { animation: 13s infinite both; }
+    /* One loop of 17 s for every animation, so they stay in step. A keyframe at
+       N% is at N x 0.17 s. Without animation the drawing is the finished one. */
+    .a { animation: 17s infinite both; }
     #request-1 { animation-name: request-1; }
     #request-2 { animation-name: request-2; }
+    #request-3 { animation-name: request-3; }
     #fetched { animation-name: fetched; }
     .t03 { animation-name: t03; } .t19 { animation-name: t19; } .t25 { animation-name: t25; }
     .t34 { animation-name: t34; } .t50 { animation-name: t50; } .t91 { animation-name: t91; }
-    .t97 { animation-name: t97; }
+    .t97 { animation-name: t97; } .t104 { animation-name: t104; } .t110 { animation-name: t110; }
+    .t135 { animation-name: t135; } .t141 { animation-name: t141; }
 
     /* The first request: to the hosted member, which has the package. */
     @keyframes request-1 {
-      0%, 2.31% { opacity: 0; transform: translate(-470px, 0); }
-      4.62% { opacity: 1; transform: translate(-470px, 0); animation-timing-function: ease-in-out; }
-      13.85%, 19.23% { opacity: 1; transform: translate(0, 0); }
-      22.31%, 100% { opacity: 0; transform: translate(0, 0); }
+      0%, 1.76% { opacity: 0; transform: translate(-470px, 0); }
+      3.53% { opacity: 1; transform: translate(-470px, 0); animation-timing-function: ease-in-out; }
+      10.59%, 14.71% { opacity: 1; transform: translate(0, 0); }
+      17.06%, 100% { opacity: 0; transform: translate(0, 0); }
     }
     /* The second: to the hosted member, down to the proxy member, out to the registry. */
     @keyframes request-2 {
-      0%, 26.15% { opacity: 0; transform: translate(-470px, -90px); }
-      28.46% { opacity: 1; transform: translate(-470px, -90px); animation-timing-function: ease-in-out; }
-      37.69%, 40.77% { transform: translate(0, -90px); animation-timing-function: ease-in-out; }
-      45.38%, 47.69% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
-      55.38% { opacity: 1; transform: translate(410px, 0); }
-      57.69%, 100% { opacity: 0; transform: translate(410px, 0); }
+      0%, 20% { opacity: 0; transform: translate(-470px, -90px); }
+      21.76% { opacity: 1; transform: translate(-470px, -90px); animation-timing-function: ease-in-out; }
+      28.82%, 31.18% { transform: translate(0, -90px); animation-timing-function: ease-in-out; }
+      34.71%, 36.47% { transform: translate(0, 0); animation-timing-function: ease-in-out; }
+      42.35% { opacity: 1; transform: translate(410px, 0); }
+      44.12%, 100% { opacity: 0; transform: translate(410px, 0); }
     }
     /* What the registry sends back, into the proxy member's cache. */
     @keyframes fetched {
-      0%, 56.15% { opacity: 0; transform: translate(370px, 0); }
-      58.46% { opacity: 1; transform: translate(370px, 0); animation-timing-function: ease-in-out; }
-      69.23%, 93.85% { opacity: 1; transform: translate(0, 0); }
-      98.46%, 100% { opacity: 0; transform: translate(0, 0); }
+      0%, 42.94% { opacity: 0; transform: translate(370px, 0); }
+      44.71% { opacity: 1; transform: translate(370px, 0); animation-timing-function: ease-in-out; }
+      52.94%, 95.29% { opacity: 1; transform: translate(0, 0); }
+      98.82%, 100% { opacity: 0; transform: translate(0, 0); }
+    }
+    /* The third, for the same package: the same way, and it ends at the proxy member's cache. */
+    @keyframes request-3 {
+      0%, 64.71% { opacity: 0; transform: translate(-470px, -90px); }
+      66.47% { opacity: 1; transform: translate(-470px, -90px); animation-timing-function: ease-in-out; }
+      73.53%, 75.29% { transform: translate(0, -90px); animation-timing-function: ease-in-out; }
+      78.82%, 81.76% { opacity: 1; transform: translate(0, 0); }
+      84.12%, 100% { opacity: 0; transform: translate(0, 0); }
     }
     /* A mark or a line of text that appears at a time and stays to the end of the loop. */
-    @keyframes t03 { 0%, 2.31% { opacity: 0; } 3.8%, 93.85% { opacity: 1; } 98.46%, 100% { opacity: 0; } }
-    @keyframes t19 { 0%, 14.62% { opacity: 0; } 16.1%, 93.85% { opacity: 1; } 98.46%, 100% { opacity: 0; } }
-    @keyframes t25 { 0%, 19.23% { opacity: 0; } 20.7%, 93.85% { opacity: 1; } 98.46%, 100% { opacity: 0; } }
-    @keyframes t34 { 0%, 26.15% { opacity: 0; } 27.7%, 93.85% { opacity: 1; } 98.46%, 100% { opacity: 0; } }
-    @keyframes t50 { 0%, 38.46% { opacity: 0; } 40%, 93.85% { opacity: 1; } 98.46%, 100% { opacity: 0; } }
-    @keyframes t91 { 0%, 70% { opacity: 0; } 71.5%, 93.85% { opacity: 1; } 98.46%, 100% { opacity: 0; } }
-    @keyframes t97 { 0%, 74.62% { opacity: 0; } 76.1%, 93.85% { opacity: 1; } 98.46%, 100% { opacity: 0; } }
+    @keyframes t03 { 0%, 1.76% { opacity: 0; } 2.9%, 95.29% { opacity: 1; } 98.82%, 100% { opacity: 0; } }
+    @keyframes t19 { 0%, 11.18% { opacity: 0; } 12.3%, 95.29% { opacity: 1; } 98.82%, 100% { opacity: 0; } }
+    @keyframes t25 { 0%, 14.71% { opacity: 0; } 15.9%, 95.29% { opacity: 1; } 98.82%, 100% { opacity: 0; } }
+    @keyframes t34 { 0%, 20% { opacity: 0; } 21.2%, 95.29% { opacity: 1; } 98.82%, 100% { opacity: 0; } }
+    @keyframes t50 { 0%, 29.41% { opacity: 0; } 30.6%, 95.29% { opacity: 1; } 98.82%, 100% { opacity: 0; } }
+    @keyframes t91 { 0%, 53.53% { opacity: 0; } 54.7%, 95.29% { opacity: 1; } 98.82%, 100% { opacity: 0; } }
+    @keyframes t97 { 0%, 57.06% { opacity: 0; } 58.2%, 95.29% { opacity: 1; } 98.82%, 100% { opacity: 0; } }
+    @keyframes t104 { 0%, 61.18% { opacity: 0; } 62.4%, 95.29% { opacity: 1; } 98.82%, 100% { opacity: 0; } }
+    @keyframes t110 { 0%, 64.71% { opacity: 0; } 65.9%, 95.29% { opacity: 1; } 98.82%, 100% { opacity: 0; } }
+    @keyframes t135 { 0%, 79.41% { opacity: 0; } 80.6%, 95.29% { opacity: 1; } 98.82%, 100% { opacity: 0; } }
+    @keyframes t141 { 0%, 82.94% { opacity: 0; } 84.1%, 95.29% { opacity: 1; } 98.82%, 100% { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .a { animation: none; } }
   </style>
 
   <!-- Pencil: the way through the members in order, the frame's corners run on, what each member keeps, the registry. -->
   <g class="pencil">
     <path d="M60 210H600V300H1010" stroke-dasharray="12 4 2 4"/>
-    <path d="M284 50H300M300 34V50M900 34V50M900 50H916M284 360H300M300 360V376M900 360V376M900 360H916"/>
+    <path d="M284 50H300M300 34V50M900 34V50M900 50H916M284 380H300M300 380V396M900 380V396M900 380H916"/>
     <rect x="612" y="182" width="56" height="56" stroke-dasharray="6 5"/>
     <rect x="612" y="272" width="56" height="56" stroke-dasharray="6 5"/>
     <path d="M1040 281.3 1056.15 290.65V309.35L1040 318.7 1023.85 309.35V290.65ZM1023.85 290.65 1040 300 1056.15 290.65M1040 300V318.7" stroke-dasharray="4 4"/>
   </g>
 
   <!-- Ink: the group, and the package the hosted member holds. -->
-  <rect class="ink" x="300" y="50" width="600" height="310"/>
+  <rect class="ink" x="300" y="50" width="600" height="330"/>
   <path class="top" d="M640 191.3 656.15 200.65 640 210 623.85 200.65Z"/>
   <path class="ink" d="M640 191.3 656.15 200.65V219.35L640 228.7 623.85 219.35V200.65ZM623.85 200.65 640 210 656.15 200.65M640 210V228.7"/>
 
@@ -86,13 +102,13 @@
   <text x="1134" y="262" text-anchor="end" class="h">Public registry</text>
 
   <!-- The first request: your own package. -->
-  <text x="40" y="268" class="m i a t03">acme-app 2.1</text>
+  <text x="100" y="250" class="m i a t03">acme-app 2.1</text>
   <circle id="request-1" class="request a" cx="600" cy="210" r="8"/>
   <path class="ink a t19" stroke-width="3.5" d="M630 168l7 7 13-15"/>
-  <text x="40" y="244" class="m i big a t25">200</text>
+  <text x="40" y="251" class="m i big a t25">200</text>
 
   <!-- The second: a public one, which the hosted member does not have. -->
-  <text x="40" y="342" class="m i a t34">alpha 1.4</text>
+  <text x="100" y="286" class="m i a t34">alpha 1.4</text>
   <circle id="request-2" class="request a" cx="600" cy="300" r="8"/>
   <text x="588" y="262" text-anchor="end" class="a t50">not here</text>
   <g id="fetched" class="a">
@@ -100,5 +116,18 @@
     <path class="ink" d="M640 281.3 656.15 290.65V309.35L640 318.7 623.85 309.35V290.65ZM623.85 290.65 640 300 656.15 290.65M640 300V318.7"/>
   </g>
   <text x="684" y="290" class="m i a t91">alpha 1.4</text>
-  <text x="40" y="318" class="m i big a t97">200</text>
+  <text x="40" y="287" class="m i big a t97">200</text>
+
+  <!-- The registry stops answering; the same package is asked for again. -->
+  <g class="a t104">
+    <path class="ink stop" stroke-width="3.5" d="M1026 286l28 28M1054 286l-28 28"/>
+    <text x="1134" y="346" text-anchor="end" class="s">not answering</text>
+  </g>
+  <text x="100" y="322" class="m i a t110">alpha 1.4</text>
+  <circle id="request-3" class="request a" cx="600" cy="300" r="8"/>
+  <g class="a t135">
+    <path class="ink" stroke-width="3.5" d="M630 349l7 7 13-15"/>
+    <text x="660" y="360" class="i">from the cache</text>
+  </g>
+  <text x="40" y="323" class="m i big a t141">200</text>
 </svg>
