@@ -85,8 +85,9 @@ func TestProxy(t *testing.T) {
 	}
 	e.Want("PUT", "/repo/go-proxy/example.com/!lib/@v/v3.0.0.zip", "x", 405)
 	e.Want("GET", "/repo/go-proxy/not-a-module", "", 404)
-	// Only the zips are component downloads (2 per repo).
-	e.Eventually(`SELECT count(*) FROM download_log`, 2)
+	// Only the zips are component downloads: one per repo, and the cached one.
+	// The rows are written after the response: wait for all three.
+	e.Eventually(`SELECT count(*) FROM download_log`, 3)
 	if n := e.Count(`SELECT count(*) FROM download_log`); n != 3 {
 		t.Fatalf("download rows: %d", n)
 	}

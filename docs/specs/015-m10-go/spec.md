@@ -1,6 +1,6 @@
 # 015: M10 Go
 
-Status: Done · Updated: 2026-12-02
+Status: Done · Updated: 2026-12-10
 
 ## Context
 
@@ -56,4 +56,5 @@ Not found → 404 (the go command then tries the next `GOPROXY` entry). Upstream
 - Done. `scripts/test.sh` passes. Client check: `go mod download -x all` of a module requiring `github.com/google/uuid`, `golang.org/x/text`, `github.com/BurntSushi/toml` with a fresh `GOMODCACHE` and default `GOSUMDB`: 90 requests, all through `go-public` (12 sumdb lookups, 40 tiles), none direct; `go.sum` written.
 - The go command refuses to send credentials over plain `http` ("refusing to pass credentials to insecure URL"); the local check enabled anonymous read for the run and disabled it afterwards. Deployments serve HTTPS, where `GOPROXY=https://user:token@host/repo/<name>/` works.
 - Only the module `.zip` is a component file (download log, policy); `ServeAsset` now logs downloads only for assets linked to a component.
+- The download log is written after the response: `TestProxy` waits for its three rows (one zip per repository and the cached one) before it counts them. Waiting for two, it failed once in CI.
 - Next: M11 (Docker), spec 016.
