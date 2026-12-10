@@ -29,7 +29,7 @@ LICENSE, NOTICE               Apache License 2.0 (spec 072)
 .claude/settings.json         SessionStart hook -> .claude/hooks/session-env.sh
 .claude/hooks/session-env.sh  exports the project env into $CLAUDE_ENV_FILE
 .gitattributes                LF everywhere (gofmt, bash), CRLF only for *.cmd
-.github/workflows/            CI on every pull request; the Release workflow (spec 072)
+.github/workflows/            CI on every pull request and push to main, but for documents; the Release workflow (spec 072)
 docs/                         all documentation (README, one folder per spec, INSTALL.md, CHANGELOG.md, SECURITY.md, assets/)
 scripts/
   lib/env.sh                  sourced by every script and the hook; single source of env values

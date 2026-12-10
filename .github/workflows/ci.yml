@@ -1,12 +1,16 @@
-# Every pull request and every push to main: commit subjects, the web UI's
-# checks and the Go suite against the dev services (spec 072). The use-case
-# tests with real clients (scripts/e2e.sh) are run by hand before a release.
+# Every pull request and every push to main that changes more than documents:
+# commit subjects, the web UI's checks and the Go suite against the dev
+# services (spec 072). The use-case tests with real clients (scripts/e2e.sh)
+# are run by hand before a release.
 name: CI
 
+# Not for a change of these files only: nothing that is built or tested reads them.
 on:
   pull_request:
+    paths-ignore: ["docs/**", "**.md", LICENSE, NOTICE, .gitignore, ".claude/**"]
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "**.md", LICENSE, NOTICE, .gitignore, ".claude/**"]
 
 permissions:
   contents: read
