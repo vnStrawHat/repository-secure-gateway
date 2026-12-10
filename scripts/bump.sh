@@ -39,20 +39,11 @@ sed -i -e "s/^version: .*/version: $next/" -e "s/^appVersion: .*/appVersion: \"$
 today=$(date -u +%F)
 mkdir -p .tmp
 if ! grep -q "^## $next " "$log"; then
-  # From the commits since the last release (003, "Commit messages"): what a
-  # user gets or must do. Other types change nothing a user sees.
+  # From the commits since the last release: scripts/lib/changelog.awk.
   section=".tmp/bump-section.md"
-  subjects=$(git log --format=%s ${last:+"$last"..}HEAD)
-  list() { # <heading> <extended regex over the subject>
-    local found
-    found=$(grep -E "$2" <<<"$subjects" | sed -E 's/^[a-z]+(\(([^)]*)\))?!?: (.*)$/- \3 (\2)/; s/ \(\)$//' || true)
-    [ -z "$found" ] || printf '### %s\n\n%s\n\n' "$1" "$found"
-  }
   {
     printf '## %s - %s\n\n' "$next" "$today"
-    body=$(list "Breaking changes" '^[a-z]+(\([^)]*\))?!: '; list "Added" '^feat(\([^)]*\))?: '
-           list "Fixed" '^fix(\([^)]*\))?: '; list "Faster" '^perf(\([^)]*\))?: ')
-    if [ -n "$body" ]; then printf '%s\n\n' "$body"; else printf 'Nothing a user sees changed.\n\n'; fi
+    git log --format='%s%x1f%b%x1e' ${last:+"$last"..}HEAD | awk -f scripts/lib/changelog.awk
   } > "$section"
   # Before the first section, after the introduction.
   awk -v f="$section" '!done && /^## / { while ((getline line < f) > 0) print line; done = 1 } { print }' "$log" > "$log.new"

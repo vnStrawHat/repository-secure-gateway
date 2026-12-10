@@ -34,6 +34,7 @@ docs/                         all documentation (README, one folder per spec, IN
 scripts/
   lib/env.sh                  sourced by every script and the hook; single source of env values
   lib/licenses.js             the licence files of the Go modules and the npm packages, for notices.sh
+  lib/changelog.awk           a release's section of the changelog from its commits, for bump.sh
   env.local.sh                gitignored: internal repo endpoints
   env.local.example.sh        template for env.local.sh
   forbidden.local.txt         gitignored: regexes that must never appear in tracked files
