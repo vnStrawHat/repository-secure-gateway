@@ -3,9 +3,6 @@
     "CLAUDE_CODE_USE_POWERSHELL_TOOL": 0,
     "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": 1
   },
-  "enabledPlugins": {
-    "ponytail@ponytail": true
-  },
   "hooks": {
     "SessionStart": [
       {
