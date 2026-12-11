@@ -1,6 +1,6 @@
 # Changelog
 
-One section per release, newest first. Versions follow [Semantic Versioning](https://semver.org/); what a release holds and how it is built: [072](specs/072-release/spec.md).
+One section per release, newest first. Versions follow [Semantic Versioning](https://semver.org/); `scripts/release.sh` builds a release.
 
 ## 0.1.1 - 2026-12-10
 

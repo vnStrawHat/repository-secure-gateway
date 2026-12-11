@@ -1,114 +1,38 @@
-# 005: Implementation plan
+# To confirm
 
-Status: Approved · Updated: 2026-12-02
+What waits for the user: work left open, and the decisions the agent took alone while building, each to be confirmed or changed. Delete a line once it is settled. A number names the spec a line came from: `git show f9cc09e:docs/specs/<NNN-slug>/spec.md`.
 
-## Context
+## Open work
 
-Scope ([001](../001-product-scope/spec.md)), architecture ([002](../002-architecture/spec.md)) and the first UI pass ([004](../004-ui-ux-design/spec.md)) are done. This spec turns the roadmap in 002 §14 into ordered milestones, keeping its phase order. Each milestone gets its own spec (`NNN-mX-slug`) when it starts; this file only tracks order, scope and exit criteria.
-
-## Goals / Non-goals
-
-Goals:
-- Small vertical milestones, each ending in a runnable binary verified with real clients.
-- Format modules built before the supply-chain phase must not need rework when policy arrives.
-
-Non-goals: dates and estimates; CI pipeline (later spec); HA or multi-node (002 §0).
-
-## Design
-
-### Working rules
-
-- **One milestone = one spec.** Start a milestone only when the previous one passes its exit criteria.
-- **Policy seam from day one:** format modules call `Policy.Check` on payloads and `Policy.Filter` on metadata from their first version (002 §3). Until M12–M14, the evaluator is an allow-all implementation, and the intel readiness gate is a no-op. The supply-chain phase replaces the implementations, not the call sites.
-- **Tests:** unit tests next to the code; integration tests use the dev services (Postgres, S3) through the `RSG_TEST_*` env vars from [003](../003-dev-environment/spec.md). A missing dev service fails the test, it does not skip it.
-- **Client verification:** every format milestone is verified with the real client (`mvn`, `npm`, `pip`, `go`, `wslc` for OCI) against a locally running `rsg`. Steps live in the milestone spec.
-- **UI:** a milestone that needs a screen not yet in the 004 canvas designs it there first.
-- **Scripts:** `scripts/*.sh` + `.cmd` twins (no `make` on the dev machine).
-- **Git:** the project becomes a git repository at the start of M1; `scripts/check-leaks.sh` runs before every commit.
-- **Go module path:** `rsg`.
-- **Code layout:** packages grouped by domain under `internal/` (`platform`, `security`, `storage`, `repository`, `supplychain`, `api`; 002 §2). Inside a package, split code into files by concern (types, validation, store, handlers, routes); a file over ~250 lines is a sign to split.
-
-### Milestones
-
-| # | Milestone | Content | Exit criteria |
-|---|---|---|---|
-| **Phase 1** | **Foundation** | | |
-| M1 | Skeleton | `go.mod`, `cmd/rsg`, config (`rsg.yaml` + env), `data_dir` layout, slog, HTTP server + middleware chain, `/healthz` `/readyz` `/metrics`, pgx pool, embedded goose migrations, graceful shutdown, run/test scripts | Spec [006](../006-m1-skeleton/spec.md) verification passes |
-| M2 | Blob stores and jobs | `blob.Store` File + S3 (TempWriter, commit, dedup), `blob` table and write order (002 §6), task scheduler + worker pool (002 §10), `blob-gc` task | Same content written twice → 1 object; GC never deletes a referenced blob (concurrent test); works on file and SeaweedFS |
-| M3 | Security core | users, argon2id, sessions, user tokens (`rsg_…`), roles (nested) and privileges (`repo`, `repo-admin`, `system`, `wildcard`), authz checker, `security_generation` caches, secrets encryption, initial admin, audit log | Token/password auth on a protected test route; revoking a token takes effect on the next request |
-| M4 | Repositories and API | blob store, repository (hosted/proxy/group), group members, component/asset store, download log, allow-all policy seam; REST `/api/v1` with OpenAPI, error model, CSRF | CRUD through the API; OpenAPI document served; all changes audited |
-| M5 | Upstream fetcher | per-repo client (outbound proxy, truststore, upstream auth), TTLs, negative cache, singleflight with tee, circuit breaker, path filter, stale-on-error | Fetch through the internal registry via the configured proxy; concurrent requests → 1 upstream call |
-| M6 | Maven | hosted (deploy, overwrite and version policy), proxy, group (metadata merge, checksum regeneration) | `mvn deploy` to hosted, `mvn dependency:resolve` through group from a clean local repo |
-| M7 | npm | hosted (publish, packument from DB), proxy (packument rewrite), group, Bearer auth | `npm publish`, `npm install` through group with a clean cache |
-| M8 | UI shell | Vite + React + TS + Tailwind v4 + the component kit and tokens of 004, embedded build, sign-in, navigation, Repositories (list, detail, create), My tokens | A new admin creates a proxy repo in the UI and copies a working client snippet |
-| **Phase 2** | **Remaining formats** | | |
-| M9 | PyPI | hosted (twine, streamed multipart), proxy (simple HTML + JSON rewrite), group | `twine upload`, `pip install` through group |
-| M10 | Go | proxy + group, `@v/list` / `@latest` handling, sumdb pass-through | `go mod download` with `GOPROXY` and `GOSUMDB` pointing at `rsg` |
-| M11 | Docker | `/v2` API, token auth (`/auth/token`), push sessions, cross-repo mount, proxy with `library/`, group, `docker-gc` | push/pull with `wslc`; proxy pull of an official image |
-| **Phase 3** | **Supply chain** | | |
-| M12 | Intel | OSV loader (zip import + online sync via outbound proxy), normalization, version matching (maven, semver, PEP 440), Intel sources screen | Air-gapped import of a real `all.zip` per ecosystem |
-| M13 | Policy | whitelist (incl. Docker name/tag), rules, exceptions, evaluator replacing allow-all, metadata filtering + payload 403 for all formats, Component detail screen | Every case of the 004 F1 flow reproduced with mvn, npm, pip and go; Docker whitelist enforced |
-| M14 | Findings and dashboards | `intel-reevaluate`, findings, quarantine, alerts, risk overview, malware exposure, Overview screen | A newly loaded MAL advisory blocks a cached version and appears in Malware exposure with its downloads |
-| **Phase 4** | **Enterprise** | LDAP, OIDC, SAML, content scopes, cleanup policies, blob store move, Search/Browse, audit UI, remaining 004 screens, Helm chart | One spec per item |
-| **Phase 5** | **Docker image scanning** | 001 §6.1 | Own spec |
-| **Phase 6** | **Breadth** | Decided 2026-12-03, one spec per row, in this order | |
-| 035 | Proxy errors and npm commands | A 502 says why (upstream status, timeout, circuit open) without naming the upstream, or a stale copy is served; npm `unpublish`, `deprecate`, `dist-tag`, `search`, `ping`, `login`/`logout`, `audit` answered from the gateway's intel | Real `npm` client runs each command |
-| 036 | Cleanup criteria and Docker cleanup | Pre-release criterion, keep the N newest versions; Docker tags by age, last pull and name, keeping the N newest tags per image and tags matching an exclude pattern; preview before run | Preview equals what a run removes; pulls of kept tags still work |
-| 037 | Shared content scopes | A named scope holds path patterns; privileges reference it by name; in-use scopes cannot be deleted; patterns on a privilege still work | Editing a scope changes access at once |
-| 038 | Notifications | Webhooks (signed, queued, retried, delivery log, test button) first; e-mail over SMTP next | A webhook receiver gets a signed event; e-mail checked against a fake SMTP server |
-| 039 | Raw files | hosted, proxy, group for any file tree | `curl` upload and download |
-| 040 | Helm charts | hosted (upload, generated `index.yaml`), proxy (rewritten and filtered index), group (merged index) | `helm repo add`, `helm pull`, `helm template`; `helm push` to a Docker repository (OCI) |
-| 041 | Signing keys and Alpine packages | gateway-held signing keys (generated or imported, encrypted, public part downloadable); apk hosted, proxy, group; upstream index signature verified before re-signing | `apk add` in an Alpine container |
-| 042 | Debian packages | apt hosted, proxy, group per distribution; signed `Release` | `apt-get install` in a Debian container |
-| 043 | RPM packages | yum hosted, proxy, group; signed `repomd.xml` | `dnf install` in an RPM-based container |
-| 044 | OS package intel | OSV distribution ecosystems, apk/dpkg/rpm version order, the release a repository serves; rules, exceptions and whitelists work as for other formats | A vulnerable OS package is blocked |
-
-## Tasks
-
-- [x] Milestone breakdown and exit criteria
-- [x] Decisions: keep the 002 §14 phase order; module path `rsg`
-- [x] M1 ([006](../006-m1-skeleton/spec.md))
-- [x] M2 ([007](../007-m2-blob-jobs/spec.md))
-- [x] M3: spec [008](../008-m3-security/spec.md)
-- [x] M3 build
-- [x] M4 ([009](../009-m4-repos-api/spec.md))
-- [x] M5 ([010](../010-m5-upstream/spec.md))
-- [x] M6 ([011](../011-m6-maven/spec.md))
-- [x] M7 ([012](../012-m7-npm/spec.md))
-- [x] M8 ([013](../013-m8-ui-shell/spec.md))
-- [x] M9 ([014](../014-m9-pypi/spec.md))
-- [x] M10 ([015](../015-m10-go/spec.md))
-- [x] M11 ([016](../016-m11-docker/spec.md))
-- [x] M12 ([017](../017-m12-intel/spec.md))
-- [x] M13 ([018](../018-m13-policy/spec.md))
-- [x] M14 ([019](../019-m14-findings/spec.md))
-- [x] Phase 6: specs 035–044 (table above)
+- `docker compose up -d` has not been run on any machine. Compose has parsed `docker-compose.yml` (CI), and a replay by hand of what it starts has passed; the first real run on a machine with Docker settles it (075).
+- The web UI's first pass has not had the user's review (004).
+- The verification coverage table of the UI design has not been checked (004).
 
 ## Decisions to confirm
 
 Choices made without asking while building M6 onward; the user reviews this list once all phases are done. Each line points at the spec that holds the detail.
 
-- M6 Maven ([011](../011-m6-maven/spec.md)): `allow_once` refuses any existing path, SNAPSHOT versions included (034); `maven-metadata.xml` and its checksums are always writable on hosted repositories; the metadata level is inferred from the path alone.
-- M7 npm ([012](../012-m7-npm/spec.md)): the full packument is always served (no abbreviated format); unpublish, deprecate, dist-tag commands, search and audit endpoints are not supported (audit → 404, clients carry on); `allow_once` answers a republish with 403 and the registry wording.
-- M8 UI ([013](../013-m8-ui-shell/spec.md)): bun as package manager; fonts bundled (no CDN); `/me` reports a fixed list of system areas; repository online/offline is a separate audited endpoint, and the upstream breaker never overrides an admin's offline.
-- M9 PyPI ([014](../014-m9-pypi/spec.md)): a root `/simple/` index (034), no legacy JSON API, no PEP 658 metadata files (installers download the distribution); proxied files are verified against the index hash; repeated upload under `allow_once` → 409.
-- M10 Go ([015](../015-m10-go/spec.md)): `.info`/`.mod` of blocked versions stay readable (module graph resolution), only `.zip` is blocked; `@latest` falls back to the highest allowed version; checksum databases on an allowlist are fetched directly through the outbound proxy.
-- M11 Docker ([016](../016-m11-docker/spec.md)): upload sessions in memory (a restart drops them); registry tokens last 5 minutes and die on restart or any security change; `allow_once` makes tags immutable (same digest may be pushed again); proxied content is verified against its digest; mounts from groups refused.
-- M12 Intel ([017](../017-m12-intel/spec.md)): one built-in OSV source, public base URL by default, daily sync at 04:00 with the first run 5 minutes after the first start; repositories serve before their ecosystem has data (048); data older than 24 h shows as stale; CVSS v4-only records use the record's own severity or UNKNOWN; imports up to 2 GiB.
-- M13 Policy ([018](../018-m13-policy/spec.md)): no rule seeded (only malicious packages blocked out of the box); whitelist exceptions are not possible (an exception passes malicious flags and rules, never the whitelist); version ranges are comma-separated comparators, Docker uses tag globs; payload blocks and warns are audited, metadata filtering is not; rule and exception scopes are hosted or proxy repositories; the whitelist on/off flag is the repository's own `whitelist_enabled` setting; Docker manifests by digest pass only when the digest itself or a tag that passes leads to it (034), so under a tag-restricted whitelist a pinned digest stops working once no allowed tag points at it.
-- M14 Findings ([019](../019-m14-findings/spec.md)): quarantine is not a stored state (a malicious finding blocks on the next download because the evaluator runs on every download); alerts are raised only for new malicious findings, intel and circuit alerts are computed live and cannot be acknowledged; no e-mail or webhook notifications; Overview is the landing page for users with `policy:read`.
-- Access ([020](../020-access/spec.md)): `users:edit` and `roles:edit` are admin-equivalent (an editor can grant any role, including to themself); at least one active user always holds `admin`; nobody can disable or delete themself; the built-in `admin` role cannot change; refused changes are not audited; anonymous may be given any role, the screen only advises read-only roles.
-- Operations ([021](../021-operations/spec.md)): task schedules are editable (intel sync keeps its own) and jobs can be cancelled, except blob store moves (034); audit has no export; API reference is read-only (no "try it").
-- Search and Browse ([022](../022-search-browse/spec.md)): `pg_trgm` is created by migration 00011, so the database user needs the right to create a trusted extension (the database owner has it); queries need 3 characters; members of visible groups are searched and shown as the group; download history in the detail pane needs `policy:read`; the tree is namespace → name → version → file (no per-segment Maven or Go levels); search and browse need a signed-in UI user.
-- Cleanup ([023](../023-cleanup/spec.md)): Docker is excluded; components with a malicious finding are never removed; one daily run at 01:30 for all policies; hosted indexes (Maven metadata, npm packument, PyPI project page) are rewritten after removal (034).
-- Content scopes ([024](../024-content-scopes/spec.md)): a scope is a list of path patterns on a `repo` privilege (no shared scope object); search, browse, the component screen and image scans are filtered by scope (034); the dashboards are not (they need the global `policy:read`).
-- External identity ([025](../025-external-identity-ldap/spec.md), [026](../026-oidc/spec.md)): one account per identity at a provider (LDAP DN, OIDC subject); a name held by a local user, another provider or another identity is refused; mapped roles are managed and replaced at each sign-in and recheck; break-glass keeps at least one active local admin; `users:edit` and `roles:edit` are admin-equivalent (they can grant `admin`).
+- M6 Maven (011): `allow_once` refuses any existing path, SNAPSHOT versions included (034); `maven-metadata.xml` and its checksums are always writable on hosted repositories; the metadata level is inferred from the path alone.
+- M7 npm (012): the full packument is always served (no abbreviated format); unpublish, deprecate, dist-tag commands, search and audit endpoints are not supported (audit → 404, clients carry on); `allow_once` answers a republish with 403 and the registry wording.
+- M8 UI (013): bun as package manager; fonts bundled (no CDN); `/me` reports a fixed list of system areas; repository online/offline is a separate audited endpoint, and the upstream breaker never overrides an admin's offline.
+- M9 PyPI (014): a root `/simple/` index (034), no legacy JSON API, no PEP 658 metadata files (installers download the distribution); proxied files are verified against the index hash; repeated upload under `allow_once` → 409.
+- M10 Go (015): `.info`/`.mod` of blocked versions stay readable (module graph resolution), only `.zip` is blocked; `@latest` falls back to the highest allowed version; checksum databases on an allowlist are fetched directly through the outbound proxy.
+- M11 Docker (016): upload sessions in memory (a restart drops them); registry tokens last 5 minutes and die on restart or any security change; `allow_once` makes tags immutable (same digest may be pushed again); proxied content is verified against its digest; mounts from groups refused.
+- M12 Intel (017): one built-in OSV source, public base URL by default, daily sync at 04:00 with the first run 5 minutes after the first start; repositories serve before their ecosystem has data (048); data older than 24 h shows as stale; CVSS v4-only records use the record's own severity or UNKNOWN; imports up to 2 GiB.
+- M13 Policy (018): no rule seeded (only malicious packages blocked out of the box); whitelist exceptions are not possible (an exception passes malicious flags and rules, never the whitelist); version ranges are comma-separated comparators, Docker uses tag globs; payload blocks and warns are audited, metadata filtering is not; rule and exception scopes are hosted or proxy repositories; the whitelist on/off flag is the repository's own `whitelist_enabled` setting; Docker manifests by digest pass only when the digest itself or a tag that passes leads to it (034), so under a tag-restricted whitelist a pinned digest stops working once no allowed tag points at it.
+- M14 Findings (019): quarantine is not a stored state (a malicious finding blocks on the next download because the evaluator runs on every download); alerts are raised only for new malicious findings, intel and circuit alerts are computed live and cannot be acknowledged; no e-mail or webhook notifications; Overview is the landing page for users with `policy:read`.
+- Access (020): `users:edit` and `roles:edit` are admin-equivalent (an editor can grant any role, including to themself); at least one active user always holds `admin`; nobody can disable or delete themself; the built-in `admin` role cannot change; refused changes are not audited; anonymous may be given any role, the screen only advises read-only roles.
+- Operations (021): task schedules are editable (intel sync keeps its own) and jobs can be cancelled, except blob store moves (034); audit has no export; API reference is read-only (no "try it").
+- Search and Browse (022): `pg_trgm` is created by migration 00011, so the database user needs the right to create a trusted extension (the database owner has it); queries need 3 characters; members of visible groups are searched and shown as the group; download history in the detail pane needs `policy:read`; the tree is namespace → name → version → file (no per-segment Maven or Go levels); search and browse need a signed-in UI user.
+- Cleanup (023): Docker is excluded; components with a malicious finding are never removed; one daily run at 01:30 for all policies; hosted indexes (Maven metadata, npm packument, PyPI project page) are rewritten after removal (034).
+- Content scopes (024): a scope is a list of path patterns on a `repo` privilege (no shared scope object); search, browse, the component screen and image scans are filtered by scope (034); the dashboards are not (they need the global `policy:read`).
+- External identity (025, 026): one account per identity at a provider (LDAP DN, OIDC subject); a name held by a local user, another provider or another identity is refused; mapped roles are managed and replaced at each sign-in and recheck; break-glass keeps at least one active local admin; `users:edit` and `roles:edit` are admin-equivalent (they can grant `admin`).
 - LDAP: plain `ldap://` is accepted for any host (StartTLS or `ldaps://` recommended, not enforced); a refused password is not retried against the directory for 30 seconds; the hourly recheck disables users missing from the directory but changes nothing when every user is missing; deleting an external user does not stop re-provisioning at the next sign-in (disable instead).
 - OIDC: http issuers only on loopback; discovery on every sign-in; no refresh tokens or logout propagation; an OIDC user's tokens keep working after the issuer removes them until an administrator disables the user (no lookup API to recheck).
-- SAML ([027](../027-saml/spec.md)): `russellhaering/gosaml2` with `goxmldsig` for XML signatures; SP-initiated only, IdP metadata pasted (no URL fetch), no encrypted assertions, no signed AuthnRequests, no single logout; pending requests are kept in memory (a restart drops sign-ins in progress). New OIDC and SAML providers default to enabled, so their button shows on the sign-in page once saved.
-- Blob store move ([028](../028-blob-store-move/spec.md)): the repository stays writable during a move (001 said read-only): new writes go to the target at once; one move job per repository at a time.
-- Packaging ([029](../029-image-helm/spec.md)): one replica with `Recreate`, or several as leader plus standbys ([054](../054-high-availability/spec.md)); the image is built from a host-built static binary (no compile in the image build); no image or chart is published and nothing was installed on a cluster.
-- Image scanning ([030](../030-image-scan/spec.md), [031](../031-trivy-scanner/spec.md)):
+- SAML (027): `russellhaering/gosaml2` with `goxmldsig` for XML signatures; SP-initiated only, IdP metadata pasted (no URL fetch), no encrypted assertions, no signed AuthnRequests, no single logout; pending requests are kept in memory (a restart drops sign-ins in progress). New OIDC and SAML providers default to enabled, so their button shows on the sign-in page once saved.
+- Blob store move (028): the repository stays writable during a move (001 said read-only): new writes go to the target at once; one move job per repository at a time.
+- Packaging (029): one replica with `Recreate`, or several as leader plus standbys (054); the image is built from a host-built static binary (no compile in the image build); no image or chart is published and nothing was installed on a cluster.
+- Image scanning (030, 031):
   - **Approach (user's choice):** the Trivy CLI as a separate binary, run offline only. A daily job downloads its vulnerability and Java databases through the outbound settings. Package repositories keep OSV.
   - **Java database:** synced as well (1.5 GB), because without it Trivy fails the whole scan of any image that holds jars.
   - **No file import:** air-gapped sites cannot load the scanner databases from a file; they point the database repositories at a reachable registry. 001 §6.1's air-gapped path covers OSV only.
@@ -253,15 +177,3 @@ Choices made without asking while building M6 onward; the user reviews this list
   - 032, not tested here: a download during a cleanup run, docker-gc, a scan requeued after a restart (needs a scanner), the UI client snippets, the circuit state on the overview, the alert raised by a new advisory. Unit tests cover docker-gc (016), `ResumeScans` (031) and the breaker (010).
   - 032, scaled: the large artifact is 256 MB (`E2E_LARGE_MB` for 2 GB); the 1 GB image layer is in 033 P7.
   - 033: P3's first-byte gate became a total-time gate (no streaming); P4's throughput gate is a third of ideal, not half; P5 has the npm packument only, not maven-metadata; P10 runs 2 minutes by default (`-perf.soak=10m` for the spec's 10) and gates handles net of new OS threads instead of database connections.
-
-## Verification
-
-Each milestone spec carries its own verification. This plan is up to date when every row above is either Done (its spec says so) or not started.
-
-## Handoff
-
-- Phases 1–6 are done (table above).
-  - Phase 4: specs [020](../020-access/spec.md)–[029](../029-image-helm/spec.md) (access, operations screens, search and browse, cleanup, content scopes, LDAP, OIDC, SAML, blob store move, image and Helm chart).
-  - Phase 5: specs [030](../030-image-scan/spec.md) (image scanning, rules and UI) and [031](../031-trivy-scanner/spec.md) (the Trivy CLI as the scanner).
-- Open: the user reviews the Decisions above.
-- UI screens still to design in 004 before their specs: auth providers (S14), blob store move (S16).

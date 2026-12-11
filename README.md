@@ -130,7 +130,7 @@ The first start applies the database migrations and creates one administrator. R
 
 ## Develop
 
-Everything a contributor needs is under [docs/](docs/README.md): the product's scope, its architecture and one spec per piece of work.
+The scripts in `scripts/` build, test and run everything; each says what it does in its head. `scripts/check-repo.sh` holds the repository's rules, and git runs it on every commit. Why the gateway is built as it is: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ```
 scripts/dev-services.sh up    # PostgreSQL, S3, LDAP and an identity provider, as containers
