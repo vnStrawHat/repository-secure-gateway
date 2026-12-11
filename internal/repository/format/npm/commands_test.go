@@ -106,8 +106,10 @@ func TestRegistryEndpoints(t *testing.T) {
 		t.Fatalf("ping: %s", got)
 	}
 	var res struct {
-		Objects []struct{ Package struct{ Name, Version string } }
-		Total   int
+		Objects []struct {
+			Package struct{ Name, Version string }
+		}
+		Total int
 	}
 	json.Unmarshal([]byte(e.Want("GET", "/repo/npm-public/-/v1/search?text=is-&size=20&from=0", "", 200)), &res)
 	if res.Total != 2 || res.Objects[0].Package.Name != "is-local" || res.Objects[0].Package.Version != "1.2.0" || res.Objects[1].Package.Name != "is-thing" {

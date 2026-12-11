@@ -60,16 +60,16 @@ func TestCoord(t *testing.T) {
 
 func TestParseEndpoints(t *testing.T) {
 	for in, want := range map[string]Path{
-		"/-/ping":                               {Kind: KindPing},
-		"/-/v1/search":                          {Kind: KindSearch},
-		"/-/npm/v1/security/advisories/bulk":    {Kind: KindAudit},
-		"/-/user/org.couchdb.user:alice":        {Kind: KindUser, Tag: "alice"},
-		"/-/user/token/rsg_x":                   {Kind: KindToken, Tag: "rsg_x"},
-		"/-/package/is-odd/dist-tags":           {Kind: KindDistTags, Package: "is-odd", Name: "is-odd"},
-		"/-/package/@a/ui/dist-tags/beta":       {Kind: KindDistTags, Package: "@a/ui", Scope: "@a", Name: "ui", Tag: "beta"},
-		"/-/package/@a%2fui/dist-tags/beta":     {Kind: KindDistTags, Package: "@a/ui", Scope: "@a", Name: "ui", Tag: "beta"},
-		"/is-odd/-rev/3-abc":                    {Kind: KindPackument, Package: "is-odd", Name: "is-odd", Rev: "3-abc"},
-		"/@a/ui/-/ui-1.0.0.tgz/-rev/1-x":        {Kind: KindTarball, Package: "@a/ui", Scope: "@a", Name: "ui", File: "ui-1.0.0.tgz", Version: "1.0.0", Rev: "1-x"},
+		"/-/ping":                            {Kind: KindPing},
+		"/-/v1/search":                       {Kind: KindSearch},
+		"/-/npm/v1/security/advisories/bulk": {Kind: KindAudit},
+		"/-/user/org.couchdb.user:alice":     {Kind: KindUser, Tag: "alice"},
+		"/-/user/token/rsg_x":                {Kind: KindToken, Tag: "rsg_x"},
+		"/-/package/is-odd/dist-tags":        {Kind: KindDistTags, Package: "is-odd", Name: "is-odd"},
+		"/-/package/@a/ui/dist-tags/beta":    {Kind: KindDistTags, Package: "@a/ui", Scope: "@a", Name: "ui", Tag: "beta"},
+		"/-/package/@a%2fui/dist-tags/beta":  {Kind: KindDistTags, Package: "@a/ui", Scope: "@a", Name: "ui", Tag: "beta"},
+		"/is-odd/-rev/3-abc":                 {Kind: KindPackument, Package: "is-odd", Name: "is-odd", Rev: "3-abc"},
+		"/@a/ui/-/ui-1.0.0.tgz/-rev/1-x":     {Kind: KindTarball, Package: "@a/ui", Scope: "@a", Name: "ui", File: "ui-1.0.0.tgz", Version: "1.0.0", Rev: "1-x"},
 	} {
 		got, err := ParsePath(in)
 		if err != nil || got != want {

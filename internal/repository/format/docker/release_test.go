@@ -29,7 +29,9 @@ func TestCleanupRelease(t *testing.T) {
 
 	store := cleanup.New(e.Pool)
 	store.Reindex = map[string]func(context.Context, string, cleanup.Removed) error{
-		"docker": func(ctx context.Context, repo string, r cleanup.Removed) error { return docker.Release(ctx, e.Svc, repo, r) },
+		"docker": func(ctx context.Context, repo string, r cleanup.Removed) error {
+			return docker.Release(ctx, e.Svc, repo, r)
+		},
 	}
 	keep, retain := "/manifests/latest$", 1
 	if err := store.Save(ctx, cleanup.Policy{Name: "old-tags", Format: "docker", Retain: &retain, KeepRegex: &keep,

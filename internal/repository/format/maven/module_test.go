@@ -45,7 +45,7 @@ func TestDeployPolicies(t *testing.T) {
 	e.Want("PUT", "/repo/maven-hosted"+jar, "jar 0.9 again", 409) // allow_once
 	snap := "/org/example/lib/1.1-SNAPSHOT/lib-1.1-20261202.101500-1.jar"
 	e.Want("PUT", "/repo/maven-hosted"+snap, "s1", 201)
-	e.Want("PUT", "/repo/maven-hosted"+snap, "s2", 409) // the same snapshot path too (spec 034)
+	e.Want("PUT", "/repo/maven-hosted"+snap, "s2", 409)                                         // the same snapshot path too (spec 034)
 	e.Want("PUT", "/repo/maven-hosted"+strings.Replace(snap, "-1.jar", "-2.jar", 1), "s2", 201) // the next unique snapshot
 	meta := "/org/example/lib/maven-metadata.xml"
 	hostedMeta := strings.ReplaceAll(strings.ReplaceAll(upstreamMeta, "<version>1.0</version><version>2.0</version>", "<version>0.9</version>"), "2.0", "0.9")
