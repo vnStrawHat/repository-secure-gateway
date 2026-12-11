@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -184,4 +185,36 @@ func TestOutboundSettings(t *testing.T) {
 	}
 	code, out, _ = e.do("PUT", "/api/v1/settings/outbound", "", "", `{}`)
 	expect(t, code, 401, "anonymous put", out)
+}
+
+// A route answers nobody without a sign-in unless it is listed here: a new
+// route is closed before anyone has written its permission test.
+func TestEveryRouteNeedsSignIn(t *testing.T) {
+	open := map[string]bool{ // signing in and out, and what a client reads before it
+		"DELETE /api/v1/session":                true,
+		"GET /api/v1/openapi.json":              true,
+		"GET /api/v1/auth/methods":              true,
+		"GET /api/v1/auth/oidc/{name}/start":    true,
+		"GET /api/v1/auth/oidc/{name}/callback": true,
+		"GET /api/v1/auth/saml/{name}/start":    true,
+		"POST /api/v1/auth/saml/{name}/acs":     true,
+		"GET /api/v1/auth/saml/{name}/metadata": true,
+	}
+	e, mount := setup(t)
+	rec := &recorder{}
+	mount(rec)
+	params := regexp.MustCompile(`\{[^}]*\}`)
+	for _, p := range rec.patterns {
+		method, path, ok := strings.Cut(p, " ")
+		if !ok || !strings.HasPrefix(path, "/api/v1/") || open[p] {
+			continue
+		}
+		body := ""
+		if method == "POST" || method == "PUT" {
+			body = "{}"
+		}
+		if code, out, _ := e.do(method, params.ReplaceAllString(path, "x"), "", "", body); code != 401 {
+			t.Errorf("%s answers %d to nobody (%v)", p, code, out)
+		}
+	}
 }
