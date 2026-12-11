@@ -1,5 +1,6 @@
-# Project environment. Source it; do not execute. Single source of env values
-# (see docs/specs/001-dev-environment/spec.md).
+# Project environment. Source it; do not execute. Single source of env values:
+# every script sources it, and .claude/hooks/session-env.sh exports it to a
+# Claude Code session. In a terminal: scripts/dev.sh <command>.
 
 RSG_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Native Windows tools (go, npm, wslc) need D:/... paths, not /d/...
@@ -33,6 +34,13 @@ export RSG_CONTAINER
 
 mkdir -p "$TMP" "$GOPATH" "$npm_config_cache" "$BUN_INSTALL_CACHE_DIR" "$GOLANGCI_LINT_CACHE"
 
+# Git checks a commit itself (scripts/hooks/: no confidential value, the
+# repository's rules, the message's form) and merges fast-forward only.
+if git -C "$RSG_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+  git -C "$RSG_ROOT" config core.hooksPath scripts/hooks
+  git -C "$RSG_ROOT" config merge.ff only
+fi
+
 # Internal repository endpoints (gitignored file; template: scripts/env.local.example.sh).
 if [ -f "$RSG_ROOT/scripts/env.local.sh" ]; then
   . "$RSG_ROOT/scripts/env.local.sh"
@@ -43,4 +51,4 @@ fi
 # Variables exported to Claude Code sessions by .claude/hooks/session-env.sh.
 RSG_ENV_VARS="TMP TEMP TMPDIR GOTMPDIR GOPATH GOMODCACHE GOCACHE GOENV GOFLAGS npm_config_cache BUN_INSTALL_CACHE_DIR GOLANGCI_LINT_CACHE
 RSG_TEST_PG_DSN RSG_TEST_S3_ENDPOINT RSG_TEST_S3_ACCESS_KEY RSG_TEST_S3_SECRET_KEY RSG_TEST_LDAP_URL RSG_TEST_LDAP_BIND_DN RSG_TEST_LDAP_PASSWORD RSG_TEST_IDP_URL RSG_TEST_IDP_ADMIN_PASSWORD
-GOPROXY GOSUMDB npm_config_registry RSG_REGISTRY RSG_OSV_BASE"
+GOPROXY GOSUMDB npm_config_registry RSG_REGISTRY RSG_OSV_BASE RSG_CONTAINER"
